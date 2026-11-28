@@ -157,8 +157,7 @@ export def resize [
     }
 
     let interactive = (
-        ($app == null and $title == null)
-        or ($windows | length) > 1
+        ($app == null and $title == null) or (($windows | length) > 1)
     )
 
     let selected = if $interactive {
@@ -168,10 +167,7 @@ export def resize [
             | each {|it|
                 let w = $it.item
                 let title = ($w.title | default "")
-                let name = $w.app_name
-                let workspace = $w.workspace
-
-                $"($it.index)\t[($workspace)] ($name) — ($title)"
+                $"($it.index)\t[($w.workspace)] ($w.app_name) — ($title)"
             }
             | str join "\n"
             | ^fzf --delimiter '\t' --with-nth '2..' --prompt 'Window > '
@@ -199,10 +195,44 @@ export def resize [
         print "Warning: Rift may override the size of a tiled window"
     }
 
+    let window_id = ($selected.id | to json -r)
+
+    let focus = (
+        ^rift-cli execute window focus --window-id $window_id --window-server-id $selected.window_server_id
+        | complete
+    )
+
+    if $focus.exit_code != 0 {
+        print $focus.stderr
+        return
+    }
+
+    mut focused = false
+
+    for _ in 1..20 {
+        let matches = (
+            macos-windows
+            | where {|w|
+                $w.is_focused and ($w.window_server_id == $selected.window_server_id)
+            }
+        )
+
+        if ($matches | is-not-empty) {
+            $focused = true
+            break
+        }
+
+        sleep 50ms
+    }
+
+    if not $focused {
+        print "Failed to focus the selected window"
+        return
+    }
+
     ^osascript -l JavaScript -e '
         function run(argv) {
-            const [pid, title, width, height, center] = argv;
-
+            const [pid, width, height, center] = argv;
             const se = Application("System Events");
 
             const apps = se.applicationProcesses.whose({
@@ -215,17 +245,11 @@ export def resize [
 
             const app = apps[0];
 
-            const windows = app.windows().filter(
-                win => (win.name() || "") === title
-            );
-
-            if (windows.length !== 1) {
-                throw new Error(
-                    "Window not found or ambiguous title"
-                );
+            if (!app.frontmost()) {
+                throw new Error("Application is not focused");
             }
 
-            const win = windows[0];
+            const win = app.windows[0];
 
             win.size = [
                 Number(width),
@@ -237,20 +261,18 @@ export def resize [
 
                 const display = $.CGMainDisplayID();
                 const bounds = $.CGDisplayBounds(display);
+                const size = win.size();
 
-                const actualSize = win.size();
-
-                const x = Math.round(
-                    bounds.origin.x +
-                    (bounds.size.width - actualSize[0]) / 2
-                );
-
-                const y = Math.round(
-                    bounds.origin.y +
-                    (bounds.size.height - actualSize[1]) / 2
-                );
-
-                win.position = [x, y];
+                win.position = [
+                    Math.round(
+                        bounds.origin.x +
+                        (bounds.size.width - size[0]) / 2
+                    ),
+                    Math.round(
+                        bounds.origin.y +
+                        (bounds.size.height - size[1]) / 2
+                    )
+                ];
             }
 
             return JSON.stringify({
@@ -260,6 +282,6 @@ export def resize [
                 position: win.position()
             });
         }
-    ' $selected.id.pid ($selected.title | default "") $width $height ($center | into string)
+    ' $selected.id.pid $width $height ($center | into string)
     | from json
 }
