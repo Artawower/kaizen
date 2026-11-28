@@ -37,6 +37,45 @@
     (should (equal kill-ring '("clipboard sentinel")))
     (should (eq kill-ring-yank-pointer pointer))))
 
+(ert-deftest hel2-buffer-jumps-support-line-counts ()
+  (require 'hel)
+  (dolist (name '(kaizen/hel-G kaizen/hel-gg))
+    (eval (kaizen-test-form "dotfiles/dot_emacs.d/bindings/hel2.el"
+                            (format "(defun %s" name)))
+    (dolist (count '(nil 2 (4)))
+      (save-window-excursion
+        (with-temp-buffer
+          (switch-to-buffer (current-buffer))
+          (insert "one\ntwo\nthree\nfour\nfive\n")
+          (goto-char (point-min))
+          (forward-line 2)
+          (let ((current-prefix-arg count))
+            (call-interactively name))
+          (cond
+           (count (should (= (line-number-at-pos) (prefix-numeric-value count))))
+           ((eq name 'kaizen/hel-G) (should (= (point) (point-max))))
+           (t (should (= (point) (point-min))))))))))
+
+(ert-deftest hel2-dired-jumps-override-file-operations ()
+  (require 'hel)
+  (require 'dired)
+  (dolist (name '(kaizen/hel-G kaizen/hel-gg))
+    (eval (kaizen-test-form "dotfiles/dot_emacs.d/bindings/hel2.el"
+                            (format "(defun %s" name))))
+  (eval (kaizen-test-form "dotfiles/dot_emacs.d/bindings/hel2.el"
+                          "(with-eval-after-load 'dired"))
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (insert "one\ntwo\nthree\nfour\nfive\n")
+      (dired-mode)
+      (hel-local-mode 1)
+      (hel-motion-state 1)
+      (dolist (binding '(("g g" . kaizen/hel-gg) ("g e" . kaizen/hel-G)
+                         ("G" . kaizen/hel-G) ("h" . dired-up-directory)
+                         ("g r" . revert-buffer)))
+        (should (eq (key-binding (kbd (car binding))) (cdr binding)))))))
+
 (ert-deftest auto-dark-follows-system-appearance-without-a-gui-frame ()
   (skip-unless (and (require 'auto-dark nil t) (require 'use-package nil t)))
   (dolist (initial-window-system '(nil neo ns))

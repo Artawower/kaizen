@@ -13,9 +13,9 @@
   (hel-motion-state-cursor-type 'hollow)
   :config
   (hel-keymap-global-set :state 'insert
-    "C-w" my/delete-backward-word-binding
-    "M-DEL" my/delete-backward-word-binding
-    "M-<backspace>" my/delete-backward-word-binding)
+                         "C-w" my/delete-backward-word-binding
+                         "M-DEL" my/delete-backward-word-binding
+                         "M-<backspace>" my/delete-backward-word-binding)
   ;; Disable hel in minibuffer — hard disable via hook (higher priority than hel's own)
   (setopt hel-want-minibuffer nil)
   (remove-hook 'minibuffer-setup-hook 'hel-local-mode)
@@ -26,10 +26,10 @@
   ;; Explicit <escape> in all minibuffer maps — ensures abort works
   
   (hel-keymap-global-set :state '(normal motion)
-    "C-o" #'better-jumper-jump-backward
-    "C-S-o" #'better-jumper-jump-forward)
+                         "C-o" #'better-jumper-jump-backward
+                         "C-S-o" #'better-jumper-jump-forward)
   (hel-keymap-global-set :state 'insert
-    "TAB" #'self-insert-command))
+                         "TAB" #'indent-for-tab-command))
 
 (dolist (map (list minibuffer-local-map
                    minibuffer-local-ns-map
@@ -41,7 +41,14 @@
 (defun kaizen/hel-G (arg)
   "Go to line ARG, or end of buffer if no ARG."
   (interactive "P")
-  (if arg (goto-line (prefix-numeric-value arg)) (hel-end-of-buffer)))
+  (if arg (goto-line (prefix-numeric-value arg)) (hel-end-of-buffer nil)))
+
+(defun kaizen/hel-gg (arg)
+  "Go to line ARG, or beginning of buffer if no ARG."
+  (interactive "P")
+  (hel-beginning-of-buffer nil)
+  (when arg
+    (forward-line (1- (prefix-numeric-value arg)))))
 
 (defun kaizen/hel-insert-at-indentation ()
   "Move to the first non-blank character, then switch to Insert state."
@@ -50,26 +57,26 @@
   (hel-insert-state 1))
 
 (hel-define-command kaizen/hel-change ()
-  "Delete region without touching `kill-ring', then switch to Insert state."
-  :multiple-cursors nil
-  (interactive "*")
-  (hel-with-each-cursor
-    (cond ((use-region-p)
-           (let ((logical-lines? (hel-linewise-selection-p))
-                 (visual-lines? (hel-visual-lines-p)))
-             (delete-region (region-beginning) (region-end))
-             (cond (logical-lines?
-                    (newline)
-                    (backward-char)
-                    (indent-according-to-mode))
-                   (visual-lines?
-                    (insert " ")
-                    (backward-char)))))
-          ((not (hel-bolp))
-           (delete-char -1))
-          ((bolp)
-           (indent-according-to-mode))))
-  (hel-insert-state 1))
+                    "Delete region without touching `kill-ring', then switch to Insert state."
+                    :multiple-cursors nil
+                    (interactive "*")
+                    (hel-with-each-cursor
+                     (cond ((use-region-p)
+                            (let ((logical-lines? (hel-linewise-selection-p))
+                                  (visual-lines? (hel-visual-lines-p)))
+                              (delete-region (region-beginning) (region-end))
+                              (cond (logical-lines?
+                                     (newline)
+                                     (backward-char)
+                                     (indent-according-to-mode))
+                                    (visual-lines?
+                                     (insert " ")
+                                     (backward-char)))))
+                           ((not (hel-bolp))
+                            (delete-char -1))
+                           ((bolp)
+                            (indent-according-to-mode))))
+                    (hel-insert-state 1))
 
 (defvar-keymap kaizen/hel-help-map
   "f" #'helpful-function
@@ -136,29 +143,33 @@
        (line-end   "$"))
 
   (hel-keymap-global-set :state 'normal
-    left  #'hel-backward-char
-    down  #'hel-next-line
-    up    #'hel-previous-line
-    right #'hel-forward-char
-    ins   #'hel-append
-    (upcase ins) #'kaizen/hel-insert-at-indentation
-    "k"   #'kaizen/hel-search-or-next
-    "r"   #'hel-replace-with-kill-ring
-    "j"   #'hel-forward-word-start
-    "J"   #'hel-forward-WORD-start
-    "c"   #'kaizen/hel-change
-    "q"   #'deactivate-mark
-    "+"   #'er/expand-region
-    line-start #'beginning-of-line
-    line-end   #'end-of-line
-    "G"   #'kaizen/hel-G
-    "N"   #'my/copy-with-ai-context
-    "C-:" #'query-replace-regexp
-    "/"   #'kaizen/hel-search-with-region
-    "SPC" mode-specific-map)
+                         left  #'hel-backward-char
+                         down  #'hel-next-line
+                         up    #'hel-previous-line
+                         right #'hel-forward-char
+                         ins   #'hel-insert
+                         (upcase ins) #'kaizen/hel-insert-at-indentation
+                         "n"   #'kaizen/hel-search-or-next
+                         "N"   #'hel-search-previous
+                         "r"   #'hel-replace-with-kill-ring
+                         "w"   #'hel-forward-word-start
+                         "W"   #'hel-forward-WORD-start
+                         "J"   #'hel-join-line
+                         "c"   #'kaizen/hel-change
+                         "q"   #'deactivate-mark
+                         "+"   #'er/expand-region
+                         line-start #'beginning-of-line
+                         line-end   #'end-of-line
+                         "G"   #'kaizen/hel-G
+                         "g g" #'kaizen/hel-gg
+                         "C-:" #'query-replace-regexp
+                         "/"   #'kaizen/hel-search-with-region
+                         "SPC" mode-specific-map)
 
-  (keymap-set hel-normal-state-map "C-n" #'flymake-goto-next-error)
-  (keymap-set hel-normal-state-map "C-e" #'flymake-goto-prev-error)
+  (keymap-unset hel-normal-state-map "C-n" t)
+  (keymap-unset hel-normal-state-map "C-e" t)
+  (keymap-set hel-normal-state-map "C-j" #'flymake-goto-next-error)
+  (keymap-set hel-normal-state-map "C-k" #'flymake-goto-prev-error)
   (keymap-set hel-normal-state-map "] d" #'flymake-goto-next-error)
   (keymap-set hel-normal-state-map "[ d" #'flymake-goto-prev-error)
 
@@ -166,16 +177,17 @@
   (keymap-set mode-specific-map "h" kaizen/hel-help-map)
   (keymap-set mode-specific-map "v" kaizen/hel-vcs-map)
   (keymap-set mode-specific-map "w" kaizen/hel-window-map)
+  (keymap-set mode-specific-map "a c" #'my/copy-with-ai-context)
 
   (hel-keymap-global-set :state 'motion
-    left  #'hel-backward-char
-    down  #'hel-next-line
-    up    #'hel-previous-line
-    right #'hel-forward-char
-    (upcase ins) #'back-to-indentation
-    line-start #'beginning-of-line
-    line-end   #'end-of-line
-    "SPC" mode-specific-map)
+                         left  #'hel-backward-char
+                         down  #'hel-next-line
+                         up    #'hel-previous-line
+                         right #'hel-forward-char
+                         (upcase ins) #'back-to-indentation
+                         line-start #'beginning-of-line
+                         line-end   #'end-of-line
+                         "SPC" mode-specific-map)
 
   (global-set-key (kbd "s-c") #'hel-copy)
 
@@ -192,59 +204,74 @@
   (hel-define-state ediff "Hel state for Ediff." :cursor '(hbar . 4))
   (hel-set-initial-state 'ediff-mode      'ediff)
   (hel-set-initial-state 'ediff-meta-mode 'ediff)
+  (hel-set-initial-state 'wdired-mode 'normal)
   (hel-keymap-set hel-ediff-state-map
-    "<escape>" #'hel-normal-state
-    down       #'ediff-next-difference
-    up         #'ediff-previous-difference)
+                  "<escape>" #'hel-normal-state
+                  down       #'ediff-next-difference
+                  up         #'ediff-previous-difference)
 
   (hel-set-initial-state 'org-agenda-mode 'normal)
 
   (with-eval-after-load 'org-agenda
     (hel-keymap-set org-agenda-mode-map :state 'normal
-      "<escape>" #'org-agenda-quit
-      "SPC"      mode-specific-map
-      "q"        #'org-agenda-quit
-      "g"        #'org-agenda-redo
-      "."        #'org-agenda-goto-today
-      "t"        #'org-agenda-todo
-      "s"        #'org-agenda-schedule
-      "d"        #'org-agenda-deadline
-      ":"        #'org-agenda-set-tags
-      "/"        #'org-agenda-filter
-      "v"        #'org-agenda-view-mode-dispatch
-      "TAB"      #'org-agenda-goto
-      "RET"      #'org-agenda-switch-to
-      "f"        #'avy-goto-word-1
-      down       #'org-agenda-next-line
-      up         #'org-agenda-previous-line
-      left       #'org-agenda-earlier
-      right      #'org-agenda-later
-      (upcase down) #'org-agenda-next-item
-      (upcase up)   #'org-agenda-previous-item))
+                    "<escape>" #'org-agenda-quit
+                    "SPC"      mode-specific-map
+                    "q"        #'org-agenda-quit
+                    "g"        nil
+                    "g g"      #'kaizen/hel-gg
+                    "g e"      #'kaizen/hel-G
+                    "G"        #'kaizen/hel-G
+                    "g r"      #'org-agenda-redo
+                    "."        #'org-agenda-goto-today
+                    "t"        #'org-agenda-todo
+                    "s"        #'org-agenda-schedule
+                    "d"        #'org-agenda-deadline
+                    ":"        #'org-agenda-set-tags
+                    "/"        #'org-agenda-filter
+                    "v"        #'org-agenda-view-mode-dispatch
+                    "TAB"      #'org-agenda-goto
+                    "RET"      #'org-agenda-switch-to
+                    "f"        #'avy-goto-word-1
+                    down       #'org-agenda-next-line
+                    up         #'org-agenda-previous-line
+                    left       #'org-agenda-earlier
+                    right      #'org-agenda-later
+                    (upcase down) #'org-agenda-next-item
+                    (upcase up)   #'org-agenda-previous-item))
 
   (dolist (buffer (buffer-list))
     (with-current-buffer buffer
       (when (derived-mode-p 'org-agenda-mode)
         (hel-normal-state 1)))))
 
+(with-eval-after-load 'dired
+  (hel-keymap-set dired-mode-map :state 'motion
+                  "-" #'dired-up-directory
+                  "h" #'dired-up-directory
+                  "g" nil
+                  "g g" #'kaizen/hel-gg
+                  "g e" #'kaizen/hel-G
+                  "G" #'kaizen/hel-G
+                  "g r" #'revert-buffer))
+
 ;; Package integrations — with-eval-after-load inside :config
 ;; hel is guaranteed loaded here, packages may load later
 (with-eval-after-load 'avy
   (hel-keymap-global-set :state 'normal
-    "f"   #'kaizen/hel-avy-select-word
-    "\\ f" #'avy-goto-char-timer))
+                         "f"   #'kaizen/hel-avy-select-word
+                         "\\ f" #'avy-goto-char-timer))
 
 (with-eval-after-load 'bm
   (hel-keymap-global-set :state 'normal
-    "] m"   #'bm-next
-    "[ m"   #'bm-previous
-    "SPC b m" #'bm-toggle
-    "SPC b l" #'bm-show))
+                         "] m"   #'bm-next
+                         "[ m"   #'bm-previous
+                         "SPC b m" #'bm-toggle
+                         "SPC b l" #'bm-show))
 
 (with-eval-after-load 'undo-fu
   (hel-keymap-global-set :state 'normal
-    "u" #'undo-fu-only-undo
-    "U" #'undo-fu-only-redo))
+                         "u" #'undo-fu-only-undo
+                         "U" #'undo-fu-only-redo))
 
 (with-eval-after-load 'persistent-kmacro
   (hel-keymap-global-set :state 'normal "#" #'persistent-kmacro-apply))
@@ -258,19 +285,19 @@
 (hel-keymap-global-set :state 'normal "SPC b b" #'consult-project-buffer)
 
 (hel-keymap-global-set :state 'normal
-  "SPC f f" #'project-find-file)
+                       "SPC f f" #'project-find-file)
 
 (with-eval-after-load 'dirvish
   (hel-keymap-global-set :state 'normal "g f" #'dirvish-quick-access))
 
 (hel-keymap-global-set :state '(normal motion)
-  "SPC g r" #'git-gutter:revert-hunk
-  "] g" #'git-gutter:next-hunk
-  "[ g" #'git-gutter:previous-hunk)
+                       "SPC g r" #'git-gutter:revert-hunk
+                       "] g" #'git-gutter:next-hunk
+                       "[ g" #'git-gutter:previous-hunk)
 
 (with-eval-after-load 'git-timemachine
   (hel-keymap-global-set :state 'normal
-    "SPC v h" #'git-timemachine))
+                         "SPC v h" #'git-timemachine))
 
 (with-eval-after-load 'blamer
   (add-hook 'hel-insert-state-enter-hook #'my/disable-blamer-mode)
@@ -278,8 +305,8 @@
 
 (with-eval-after-load 'smerge-mode
   (hel-keymap-global-set :state 'normal
-    "g s" #'smerge-next
-    "g S" #'smerge-prev))
+                         "g s" #'smerge-next
+                         "g S" #'smerge-prev))
 
 (with-eval-after-load 'ediff
   (add-hook 'ediff-startup-hook
@@ -294,14 +321,14 @@
 
 (with-eval-after-load 'eglot
   (hel-keymap-global-set :state 'normal
-    "g i"       #'eglot-find-implementation
-    "g r"       #'xref-find-references
-    "\\ i"     #'my/eglot-toggle-inlay-hints
-    "SPC l a"   #'eglot-code-actions
-    "SPC l r"   #'eglot-rename
-    "SPC l h"   #'eldoc
-    "SPC l f"   #'eglot-format-buffer
-    "SPC l d"   #'flymake-show-buffer-diagnostics))
+                         "g i"       #'eglot-find-implementation
+                         "g r"       #'xref-find-references
+                         "\\ i"     #'my/eglot-toggle-inlay-hints
+                         "SPC l a"   #'eglot-code-actions
+                         "SPC l r"   #'eglot-rename
+                         "SPC l h"   #'eldoc
+                         "SPC l f"   #'eglot-format-buffer
+                         "SPC l d"   #'flymake-show-buffer-diagnostics))
 
 (with-eval-after-load 'corfu
   (add-hook 'hel-insert-state-exit-hook (lambda () (corfu-quit))))
@@ -319,26 +346,26 @@
 
 (with-eval-after-load 'eldoc-box
   (hel-keymap-global-set :state 'normal
-    "\\ b" #'my/toggle-eldoc-buffer
-    "\\ h" #'eldoc-box-help-at-point))
+                         "\\ b" #'my/toggle-eldoc-buffer
+                         "\\ h" #'eldoc-box-help-at-point))
 
 (with-eval-after-load 'pretty-ts-errors
   (hel-keymap-global-set :state 'normal
-    "\\ e" #'pretty-ts-errors-show-error-at-point))
+                         "\\ e" #'pretty-ts-errors-show-error-at-point))
 
 (with-eval-after-load 'org
   (keymap-set mode-specific-map "m l" kaizen/hel-org-link-map)
   (hel-keymap-global-set :state 'normal
-    "\\ o" #'org-mode
-    "\\ a" #'org-agenda
-    "SPC m l l" #'org-insert-link
-    "SPC m l t" #'org-toggle-link-display
-    "SPC m l d" #'org-toggle-link-display
-    "SPC m l s" #'org-store-link))
+                         "\\ o" #'org-mode
+                         "\\ a" #'org-agenda
+                         "SPC m l l" #'org-insert-link
+                         "SPC m l t" #'org-toggle-link-display
+                         "SPC m l d" #'org-toggle-link-display
+                         "SPC m l s" #'org-store-link))
 
 (with-eval-after-load 'google-translate
   (hel-keymap-global-set :state 'normal
-    "\\ t" #'google-translate-smooth-translate))
+                         "\\ t" #'google-translate-smooth-translate))
 
 (with-eval-after-load 'magit
   (keymap-set magit-mode-map        ";" #'hel-collapse-selection)
@@ -357,14 +384,14 @@
 ;; husky LSP — deferred until husky loads
 (with-eval-after-load 'husky
   (hel-keymap-global-set :state 'normal
-    "g d" #'husky-lsp-find-definition
-    "g D" #'husky-buffers-side-husky-actions-find-definition
-    "%"   #'husky-navigation-bounce-paren
-    "g F" #'husky-lsp-avy-go-to-definition
-    "g f" #'husky-lsp-avy-go-to-definition
-    "g D" #'husky-buffers-side-husky-actions-find-definition
-    "s-y" #'husky-lsp-copy-to-register-1
-    "s-p" #'husky-lsp-paste-from-register-1))
+                         "g d" #'husky-lsp-find-definition
+                         "g D" #'husky-buffers-side-husky-actions-find-definition
+                         "%"   #'husky-navigation-bounce-paren
+                         "g F" #'husky-lsp-avy-go-to-definition
+                         "g f" #'husky-lsp-avy-go-to-definition
+                         "g D" #'husky-buffers-side-husky-actions-find-definition
+                         "s-y" #'husky-lsp-copy-to-register-1
+                         "s-p" #'husky-lsp-paste-from-register-1))
 
 
 
@@ -376,13 +403,13 @@
 (let ((fold-next "z j")
       (fold-prev "z k"))
   (hel-keymap-global-set :state 'normal
-    "z r" #'husky-fold-open
-    "z R" #'husky-fold-open-all
-    "z A" #'husky-fold-toggle-all
-    "z a" #'husky-fold-toggle
-    fold-next #'husky-fold-next
-    "z M"     #'husky-fold-close-all
-    fold-prev #'husky-fold-previous))
+                         "z r" #'husky-fold-open
+                         "z R" #'husky-fold-open-all
+                         "z A" #'husky-fold-toggle-all
+                         "z a" #'husky-fold-toggle
+                         fold-next #'husky-fold-next
+                         "z M"     #'husky-fold-close-all
+                         fold-prev #'husky-fold-previous))
 
 ;; Activate after all state/keymap configuration is complete
 (hel-mode)
