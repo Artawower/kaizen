@@ -2090,6 +2090,14 @@ Allow to transform PASCAL_CASE -> camelCase -> snake_case
     (setq insert-directory-program "gls" dired-use-ls-dired t))
   (add-hook 'dired-mode-hook 'auto-revert-mode))
 #+END_SRC
+*** Wdired
+#+BEGIN_SRC emacs-lisp
+(use-package wdired
+  :defer t
+  :ensure nil
+  :config
+  (keymap-unset wdired-mode-map "C-c ESC" t))
+#+END_SRC
 *** Dired icons
 #+BEGIN_SRC emacs-lisp
 (use-package nerd-icons-dired

@@ -370,9 +370,6 @@ resize = "Ctrl + Meta + Alt + Shift"
 "Meta + Alt + T" = { exec = ["sh", "-c", "open -a Telegram.app"] }
 "Meta + Shift + T" = { exec = ["sh", "-c", "open -a Marta.app"] }
 "Meta + Shift + W" = { exec = ["sh", "-c", "open -a skwir.app"] }
-"Meta + Alt + R" = { exec = ["sh", "-c", "open -na kitty.app --args ranger"] }
-"Meta + Alt + V" = { exec = ["sh", "-c", "open -na kitty.app --args nvim"] }
-"Meta + Alt + M" = { exec = ["sh", "-c", "open -na kitty.app --args spt"] }
 
 # -----------------------------------------------------------------------------
 # Close / join

@@ -1,18 +1,25 @@
 const RECORDING_FONT_SIZE = 26
 const GHOSTTY_CONFIG = "~/.config/ghostty/config"
 
-const CAVA_PANEL = r#'kitty +kitten panel \
-  --edge=bottom \
-  --layer=bottom \
-  --lines=760px \
-  --margin-bottom=86px \
-  --focus-policy=not-allowed \
-  --override background_opacity=0 \
-  --override window_padding_width=0 \
-  /opt/homebrew/bin/cava'#
+const CAVA_MARGIN_BOTTOM = 96
+
+def cava-panel [] {
+    [
+        "kitty +kitten panel"
+        "--edge=bottom"
+        "--layer=bottom"
+        "--lines=760px"
+        $"--margin-bottom=($CAVA_MARGIN_BOTTOM)px"
+        "--focus-policy=not-allowed"
+        "--override background_opacity=0"
+        "--override window_padding_width=0"
+        "/opt/homebrew/bin/cava"
+    ]
+    | str join " "
+}
 
 export def cavabg [] {
-    bash -c $CAVA_PANEL
+    bash -c (cava-panel)
 }
 
 def ghostty-font-size [] {
@@ -49,8 +56,19 @@ def set-emacs-font-height [height] {
     ^emacsclient --eval $"\(progn \(setq my/font-height ($height)\) \(dolist \(frame \(frame-list\)\) \(my/setup-fonts-to-frame frame\)\)\)" | ignore
 }
 
+def rift [...args] {
+    let result = (^rift-cli execute ...$args | complete)
+
+    if $result.exit_code != 0 {
+        print -e $"rift-cli execute ($args | str join ' ') failed \(($result.exit_code)\): ($result.stderr | str trim)"
+        return false
+    }
+
+    true
+}
+
 def start-cava-panel [] {
-    ^bash -c $"nohup ($CAVA_PANEL) >/dev/null 2>&1 & echo $!"
+    ^bash -c $"nohup (cava-panel) >/dev/null 2>&1 & echo $!"
     | str trim
 }
 
@@ -62,11 +80,8 @@ export def main [] {
     let recording = ($state_file | path exists)
 
     if not $recording {
-        rift-cli execute config set-outer-gaps 50 16 80 16
-        if $env.LAST_EXIT_CODE != 0 { return }
-
-        rift-cli execute load-layout ~/.config/rift/layouts/recording.ron
-        if $env.LAST_EXIT_CODE != 0 { return }
+        if not (rift config set-outer-gaps 50 16 80 16) { return }
+        if not (rift load-layout ("~/.config/rift/layouts/recording.ron" | path expand)) { return }
 
         let state = {
             ghostty_font_size: (ghostty-font-size)
@@ -84,8 +99,7 @@ export def main [] {
             set-emacs-font-height $RECORDING_FONT_SIZE
         }
     } else {
-        rift-cli execute config set-outer-gaps 14 24 24 24
-        if $env.LAST_EXIT_CODE != 0 { return }
+        if not (rift config set-outer-gaps 14 24 24 24) { return }
 
         let state = (
             open --raw $state_file
@@ -124,7 +138,7 @@ def macos-windows [] {
 export def resize [
     --title: string
     --app: string
-    --width: int = 420
+    --width: int = 460
     --height: int = 790
     --center
 ] {
@@ -232,7 +246,7 @@ export def resize [
 
     ^osascript -l JavaScript -e '
         function run(argv) {
-            const [pid, width, height, center] = argv;
+            const [pid, width, height, center, marginBottom] = argv;
             const se = Application("System Events");
 
             const apps = se.applicationProcesses.whose({
@@ -270,7 +284,9 @@ export def resize [
                     ),
                     Math.round(
                         bounds.origin.y +
-                        (bounds.size.height - size[1]) / 2
+                        bounds.size.height -
+                        Number(marginBottom) -
+                        size[1]
                     )
                 ];
             }
@@ -282,6 +298,6 @@ export def resize [
                 position: win.position()
             });
         }
-    ' $selected.id.pid $width $height ($center | into string)
+    ' $selected.id.pid $width $height ($center | into string) $CAVA_MARGIN_BOTTOM
     | from json
 }
