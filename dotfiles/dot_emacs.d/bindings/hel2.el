@@ -56,6 +56,22 @@
   (back-to-indentation)
   (hel-insert-state 1))
 
+(hel-define-command kaizen/hel-replace-or-paste ()
+  "Replace selection, or paste kill-ring text below the current line."
+  :multiple-cursors t
+  (interactive "*")
+  (if (use-region-p)
+      (hel-replace-with-kill-ring)
+    (let ((text (substring-no-properties (current-kill 0 t))))
+      (unless (string-empty-p text)
+        (end-of-line)
+        (if (eobp) (newline) (forward-char))
+        (let ((start (point)))
+          (insert text)
+          (unless (bolp) (newline))
+          (goto-char start)
+          (back-to-indentation))))))
+
 (hel-define-command kaizen/hel-change ()
                     "Delete region without touching `kill-ring', then switch to Insert state."
                     :multiple-cursors nil
@@ -151,7 +167,7 @@
                          (upcase ins) #'kaizen/hel-insert-at-indentation
                          "n"   #'kaizen/hel-search-or-next
                          "N"   #'hel-search-previous
-                         "r"   #'hel-replace-with-kill-ring
+                         "r"   #'kaizen/hel-replace-or-paste
                          "w"   #'hel-forward-word-start
                          "W"   #'hel-forward-WORD-start
                          "J"   #'hel-join-line
@@ -321,14 +337,12 @@
 
 (with-eval-after-load 'eglot
   (hel-keymap-global-set :state 'normal
-                         "g i"       #'eglot-find-implementation
-                         "g r"       #'xref-find-references
-                         "\\ i"     #'my/eglot-toggle-inlay-hints
-                         "SPC l a"   #'eglot-code-actions
-                         "SPC l r"   #'eglot-rename
-                         "SPC l h"   #'eldoc
-                         "SPC l f"   #'eglot-format-buffer
-                         "SPC l d"   #'flymake-show-buffer-diagnostics))
+                         "\\ i" #'my/eglot-toggle-inlay-hints))
+
+(with-eval-after-load 'lsp-proxy
+  (hel-keymap-set lsp-proxy-mode-map :state 'normal
+    "\\ i" #'lsp-proxy-inlay-hints-mode)
+  (add-hook 'lsp-proxy-mode-hook #'hel-update-active-keymaps))
 
 (with-eval-after-load 'corfu
   (add-hook 'hel-insert-state-exit-hook (lambda () (corfu-quit))))
@@ -386,10 +400,16 @@
   (hel-keymap-global-set :state 'normal
                          "g d" #'husky-lsp-find-definition
                          "g D" #'husky-buffers-side-husky-actions-find-definition
+                         "g i" #'husky-lsp-find-implementations
+                         "g r" #'husky-lsp-find-references
+                         "SPC l a" #'husky-lsp-code-action
+                         "SPC l r" #'husky-lsp-rename
+                         "SPC l f" #'husky-lsp-format-buffer
+                         "SPC l h" #'husky-lsp-describe-thing-at-point
+                         "SPC l d" #'flymake-show-buffer-diagnostics
                          "%"   #'husky-navigation-bounce-paren
                          "g F" #'husky-lsp-avy-go-to-definition
                          "g f" #'husky-lsp-avy-go-to-definition
-                         "g D" #'husky-buffers-side-husky-actions-find-definition
                          "s-y" #'husky-lsp-copy-to-register-1
                          "s-p" #'husky-lsp-paste-from-register-1))
 
