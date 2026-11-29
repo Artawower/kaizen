@@ -282,6 +282,11 @@
 
 ;; Package integrations — with-eval-after-load inside :config
 ;; hel is guaranteed loaded here, packages may load later
+(with-eval-after-load 'treesit-mark
+  (setq treesit-mark-select-function #'hel-set-region))
+
+(hel-keymap-global-set :state 'normal "m n" #'treesit-mark-node)
+
 (with-eval-after-load 'avy
   (hel-keymap-global-set :state 'normal
                          "f"   #'kaizen/hel-avy-select-word
