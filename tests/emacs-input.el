@@ -108,6 +108,58 @@
       (run-hooks 'lsp-proxy-mode-hook)
       (should (eq (key-binding (kbd "\\ i")) 'my/eglot-toggle-inlay-hints)))))
 
+(defun kaizen-test-hel2-search-bindings ()
+  (require 'hel)
+  (dolist (marker '("(defun kaizen/hel-search-or-next"
+                     "(add-to-list 'hel-keep-search-highlight-commands"))
+    (eval (kaizen-test-form "dotfiles/dot_emacs.d/bindings/hel2.el" marker)))
+  (hel-keymap-global-set :state 'normal "n" #'kaizen/hel-search-or-next
+    "N" #'hel-search-previous))
+
+(ert-deftest hel2-search-selection-starts-a-new-literal-search ()
+  (kaizen-test-hel2-search-bindings)
+  (dolist (pcre '(nil t))
+    (save-window-excursion
+      (with-temp-buffer
+        (switch-to-buffer (current-buffer))
+        (insert "a.b aXb a.b a.b")
+        (goto-char (point-min))
+        (hel-local-mode 1)
+        (hel-normal-state 1)
+        (setq-local transient-mark-mode t)
+        (let ((hel-use-pcre-regex pcre)
+              (hel-search--direction -1)
+              (register-alist nil))
+          (set-register '/ "old")
+          (hel-set-region 1 4)
+          (execute-kbd-macro (kbd "n"))
+          (should (= (region-beginning) 9))
+          (let ((pattern (get-register '/)))
+            (execute-kbd-macro (kbd "n N n"))
+            (should (= (region-beginning) 13))
+            (should (equal (get-register '/) pattern))
+            (should (= hel-search--direction 1))))))))
+
+(ert-deftest hel2-search-repeat-keeps-regexp-and-direction ()
+  (kaizen-test-hel2-search-bindings)
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (insert "foo fxo fyo fzo")
+      (goto-char (point-min))
+      (hel-local-mode 1)
+      (hel-normal-state 1)
+      (setq-local transient-mark-mode t)
+      (let ((hel-search--direction -1)
+            (register-alist nil))
+        (set-register '/ "f.o")
+        (hel-set-region 9 12)
+        (hel-highlight-search-pattern (hel-search-pattern))
+        (execute-kbd-macro (kbd "n N n"))
+        (should (= (region-beginning) 5))
+        (should (equal (get-register '/) "f.o"))
+        (should (= hel-search--direction -1))))))
+
 (ert-deftest hel2-buffer-jumps-support-line-counts ()
   (require 'hel)
   (dolist (name '(kaizen/hel-G kaizen/hel-gg))

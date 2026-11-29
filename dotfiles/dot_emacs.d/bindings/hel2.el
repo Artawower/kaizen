@@ -108,16 +108,26 @@
   (hel-mark-inner-word 1))
 
 (defun kaizen/hel-search-or-next ()
-  "If searching, go to next match. Otherwise search for selection or word under cursor."
+  "Repeat the active search, or start a literal search from a new selection."
   (interactive)
-  (if (ignore-errors (hel-search-pattern))
-      (hel-search-next 1)
-    (unless (region-active-p)
-      (hel-mark-inner-word 1))
-    (when (region-active-p)
-      (hel-construct-search-pattern)
-      (deactivate-mark)
-      (hel-search-next 1))))
+  (let ((pattern (ignore-errors (hel-search-pattern))))
+    (when (or (not pattern)
+              (and (use-region-p)
+                   (not (save-match-data
+                          (let ((end (region-end)))
+                            (save-excursion
+                              (goto-char (region-beginning))
+                              (and (looking-at pattern)
+                                   (= (match-end 0) end))))))))
+      (unless (use-region-p)
+        (hel-mark-inner-word 1))
+      (when (use-region-p)
+        (hel-construct-search-pattern-no-bounds)
+        (setq hel-search--direction 1)))
+    (when (ignore-errors (hel-search-pattern))
+      (call-interactively #'hel-search-next))))
+
+(add-to-list 'hel-keep-search-highlight-commands #'kaizen/hel-search-or-next)
 
 (defun kaizen/hel-search-with-region ()
   "Start search. If region is active, pre-fill with selection."
