@@ -14,6 +14,128 @@ rex.action{
   end,
 }
 
+local pane_home = {{ .chezmoi.homeDir | quote }}
+local pane_state_dir = {{ joinPath .chezmoi.homeDir ".local/state/rex" | quote }}
+local pane_history_path = pane_state_dir .. "/pane-history.json"
+local pane_terminal = "com.superlogical.terminal"
+local pane_shells = { nu = true, zsh = true, bash = true, fish = true, sh = true, login = true }
+local pane_icons = {
+  claude = "person", codex = "person", pi = "person", opencode = "person", aider = "person", gemini = "person",
+  nvim = "code", vim = "code", hx = "code", emacs = "code", emacsclient = "code",
+  jj = "branch", jjui = "branch", git = "branch", lazygit = "branch",
+  ssh = "server", mosh = "server", yazi = "folder", lf = "folder",
+  node = "package", bun = "package", deno = "package", npm = "package", pnpm = "package",
+  python = "package", python3 = "package", uv = "package", go = "package", cargo = "package",
+  htop = "gear", btop = "gear", top = "gear",
+}
+
+local function pane_history()
+  local empty = { seq = 0, blocks = {} }
+  local file = io.open(pane_history_path, "r")
+  if not file then return empty end
+  local text = file:read("*a")
+  file:close()
+  local ok, history = pcall(rex.json.decode, text)
+  if not ok or type(history) ~= "table" or type(history.blocks) ~= "table" then return empty end
+  history.seq = tonumber(history.seq) or 0
+  return history
+end
+
+local function pane_save(history)
+  local text = rex.json.encode(history)
+  local file = io.open(pane_history_path, "w")
+  if not file then
+    rex.exec({ "mkdir", "-p", pane_state_dir })
+    file = io.open(pane_history_path, "w")
+  end
+  if not file then return end
+  file:write(text)
+  file:close()
+end
+
+local function pane_visit(block_ids, history)
+  history = history or pane_history()
+  for _, block_id in ipairs(block_ids) do
+    if block_id then
+      history.seq = history.seq + 1
+      history.blocks[block_id] = { seq = history.seq, at = os.time() }
+    end
+  end
+  pane_save(history)
+end
+
+local function pane_ago(at)
+  if not at then return nil end
+  local seconds = os.time() - at
+  if seconds < 60 then return "now" end
+  if seconds < 3600 then return math.floor(seconds / 60) .. "m" end
+  if seconds < 86400 then return math.floor(seconds / 3600) .. "h" end
+  return math.floor(seconds / 86400) .. "d"
+end
+
+local function pane_describe(session, block)
+  local process = rex.block.call(pane_terminal, "process", { session_id = session.session_id, block_id = block.block_id }) or {}
+  local foreground = process.foreground or {}
+  local program = foreground.name or "shell"
+  local cwd = foreground.cwd
+  if cwd and cwd:sub(1, #pane_home) == pane_home then cwd = "~" .. cwd:sub(#pane_home + 1) end
+  local name = block.label
+  if not name or name == "" or name == "shell" then
+    name = (not pane_shells[program] and program) or (cwd and cwd:match("([^/]+)/?$")) or program
+  end
+  return name, program, cwd
+end
+
+local function pane_collect(current, history)
+  local panes, live = {}, {}
+  local sessions = rex.call("session.list", {}) or {}
+  for _, session in ipairs(sessions.sessions or {}) do
+    local view = rex.session.view{ session_id = session.session_id }
+    if not view then
+      rex.call("session.attach", { session_id = session.session_id })
+      view = rex.session.view{ session_id = session.session_id }
+    end
+    view = view or {}
+    local workspace = session.label or "session"
+    local prefix = workspace .. "-"
+    for window_index, window in ipairs(view.windows or {}) do
+      local tab = window.label or ""
+      if tab:sub(1, #prefix) == prefix then tab = tab:sub(#prefix + 1) end
+      if tab == "" then tab = "tab " .. window_index end
+      for _, layer in ipairs(window.layers or {}) do
+        for _, block in ipairs(layer.blocks or {}) do
+          if block.creator_name == pane_terminal then
+            live[block.block_id] = history.blocks[block.block_id]
+            if block.block_id ~= current then
+              local name, program, cwd = pane_describe(session, block)
+              local seen = history.blocks[block.block_id]
+              panes[#panes + 1] = {
+                id = block.block_id,
+                session_id = session.session_id,
+                window_id = window.window_id,
+                layer_id = layer.kind ~= "tiled" and layer.layer_id or nil,
+                minimized = layer.state == "minimized",
+                title = "[" .. workspace .. ", " .. tab .. "] " .. name,
+                subtitle = cwd,
+                icon = pane_icons[program] or "terminal",
+                seq = seen and seen.seq or 0,
+                at = seen and seen.at,
+                order = #panes + 1,
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+  history.blocks = live
+  table.sort(panes, function(a, b)
+    if a.seq ~= b.seq then return a.seq > b.seq end
+    return a.order < b.order
+  end)
+  return panes
+end
+
 rex.action{
   name = "focus_keep_zoom",
   title = "Focus Pane, Keeping Zoom",
@@ -35,6 +157,12 @@ rex.action{
     end
     if zoomed then
       rex.session.zoom_block{ zoom = true }
+    end
+    local after = rex.session.view{}
+    for _, window in ipairs(after.windows) do
+      if window.window_id == after.active_window_id and window.focused_block_id ~= ctx.block_id then
+        pane_visit({ ctx.block_id, window.focused_block_id })
+      end
     end
   end,
 }
@@ -84,6 +212,32 @@ rex.action{
       layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = {{ $shell | quote }} } } },
     }
     if err then error(err, 0) end
+  end,
+}
+
+rex.action{
+  name = "pane_pick",
+  title = "Go to Pane…",
+  args = { list = "boolean?" },
+  run = function(ctx, args)
+    local history = pane_history()
+    local panes = pane_collect(ctx.block_id, history)
+    local items, by_id = {}, {}
+    for _, pane in ipairs(panes) do
+      by_id[pane.id] = pane
+      items[#items + 1] = { id = pane.id, title = pane.title, subtitle = pane.subtitle, icon = pane.icon, detail = pane_ago(pane.at) }
+    end
+    if args.list then return items end
+    pane_visit({ ctx.block_id }, history)
+    local chosen = rex.ui.pick{ title = "Go to pane", placeholder = "Filter panes", items = items }
+    local pane = chosen and by_id[chosen]
+    if not pane then return end
+    if pane.layer_id and pane.minimized then
+      rex.session.set_layer_state{ session_id = pane.session_id, layer_id = pane.layer_id, state = "normal", focus = true }
+    end
+    rex.session.focus_block{ session_id = pane.session_id, block_id = pane.id }
+    rex.client.queue("session.select", { session_id = pane.session_id, window_id = pane.window_id })
+    pane_visit({ pane.id })
   end,
 }
 
@@ -148,7 +302,7 @@ rex.bind("cmd+alt+shift+l", "focus_keep_zoom", { direction = "right" })
 rex.bind("cmd+alt+shift+[KeyU]", "focus_keep_zoom", { direction = "right" })
 
 rex.bind("alt+tab", "focus_keep_zoom", { direction = "next" })
-rex.bind("cmd+alt+shift+[KeyJ]", "focus_keep_zoom", { direction = "next" })
+rex.bind("cmd+alt+shift+[KeyJ]", "pane_pick")
 rex.bind("alt+shift+tab", "focus_keep_zoom", { direction = "previous" })
 
 rex.bind("cmd+alt+shift+d", "pane.close")
