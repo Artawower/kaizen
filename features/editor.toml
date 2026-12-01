@@ -2,7 +2,7 @@
 description = "Emacs editor"
 dotfiles = ["dotfiles/dot_emacs.d"]
 taps = ["d12frosted/emacs-plus"]
-packages = ["emacs", "imagemagick"]
+packages = ["emacs", "imagemagick", "ghostscript"]
 package_names = {emacs = {brew = "emacs-plus@32"}}
 brew = ["tree-sitter", "pngpaste"]
 brew_args = {"emacs-plus@32" = ["--with-xwidgets", "--with-dbus", "--build-from-source"]}

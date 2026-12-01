@@ -2446,6 +2446,7 @@ Compile mode
          ("C-M-s" . git-gutter:stage-hunk))
   :custom
   (git-gutter:update-interval 2)
+  (git-gutter:disabled-modes '(doc-view-mode))
   :config
   (setq git-gutter:added-sign "▎"
         git-gutter:modified-sign "▎"
@@ -5138,6 +5139,11 @@ Automatically creates parent directories if needed."
   (kitty-graphics-setup))
 #+END_SRC
 
+** PDF reading
+#+BEGIN_SRC emacs-lisp
+(add-to-list 'auto-mode-alist '("\\.pdf\\'" . doc-view-mode))
+#+END_SRC
+
 ** Video playback
 #+BEGIN_SRC emacs-lisp
 (defun my/play-video (file)
@@ -5285,7 +5291,7 @@ Automatically creates parent directories if needed."
 #+END_SRC
 
 
-** COMMENT Orgnote. Roam publisher for second brain project
+** Orgnote. Roam publisher for second brain project
 My own package for publish roam files
 #+BEGIN_SRC emacs-lisp
 (use-package orgnote
