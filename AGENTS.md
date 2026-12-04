@@ -88,7 +88,7 @@ font_size = 14
 | `just bump` | developer-only: mise upgrade --interactive → capture versions to feature catalog `tools` entries |
 | `just capture` | developer-only: chezmoi re-add for known mutable paths (pi settings, mcp config) |
 | `just update [--feature NAME]... [--dry-run]` | install/upgrade declared packages and tools, then refresh integrations |
-| `just cleanup` | clean system (mole), project artifacts (kondo), and toolchain caches (go, cargo, uv, npm, pnpm, bun) |
+| `just cleanup` | clean system (mole), project artifacts (kondo), and toolchain caches (go, cargo, uv, npm, pnpm, bun), Homebrew downloads and old versions, then optionally prune unreferenced mise installs after a y/N prompt |
 | `just status` | show installation mode, source, OS, config, and tool locations |
 
 ## VCS — jj (not git)

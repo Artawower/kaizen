@@ -171,17 +171,21 @@ def _activate_homebrew(executable: str) -> str:
     return executable
 
 
-def _approve_install(dependency: str, required_by: str, install_source: str) -> bool:
+def _confirm(question: str) -> bool:
     if not sys.stdin.isatty():
         return False
     try:
-        answer = input(
-            f"{dependency} is required by {required_by}. "
-            f"Install it now from {install_source}? [y/N] "
-        )
+        answer = input(f"{question} [y/N] ")
     except EOFError:
         return False
     return answer.strip().lower() in {"y", "yes"}
+
+
+def _approve_install(dependency: str, required_by: str, install_source: str) -> bool:
+    return _confirm(
+        f"{dependency} is required by {required_by}. "
+        f"Install it now from {install_source}?"
+    )
 
 
 def _install_homebrew() -> str:
@@ -964,10 +968,19 @@ class Kaizen:
             steps.append(("pnpm", ["pnpm", "store", "prune"]))
         if shutil.which("bun"):
             steps.append(("bun", ["bun", "pm", "cache", "rm"]))
+        if shutil.which("brew"):
+            steps.append(("brew", ["brew", "cleanup", "--prune=all"]))
 
         for label, cmd in steps:
             print(f"[{label}]")
             _ = subprocess.run(cmd, check=False)
+
+        if shutil.which("mise") and _confirm(
+            "[mise] Prune tool versions not referenced by any mise config? "
+            "After `sync --feature`, the global mise.toml lists only the selected "
+            "features, so tools of other features will be removed."
+        ):
+            _ = subprocess.run(["mise", "prune", "--yes"], check=False)
 
     @staticmethod
     def _cargo_cache_available() -> bool:

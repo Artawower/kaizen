@@ -17,3 +17,6 @@ packages = ["gcc", "cmake"]
 dnf = ["clang"]
 apt = ["clang"]
 tools = {rust = "latest", cargo-binstall = "latest"}
+
+[yaml]
+packages = ["yq"]
