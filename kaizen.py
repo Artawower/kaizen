@@ -1100,12 +1100,16 @@ class Kaizen:
         for feature in features:
             tools.update(feature.tools)
         tools.update(_string_map(user_dependencies.get("tools")))
+        global_config = MISE_CONFIG.with_name("mise") / "conf.d" / "kaizen.toml"
         if not tools:
+            global_config.unlink(missing_ok=True)
             MISE_CONFIG.unlink(missing_ok=True)
             return
         print("[mise config]")
         MISE_CONFIG.parent.mkdir(parents=True, exist_ok=True)
         _write_mise_toml(tools, MISE_CONFIG)
+        global_config.parent.mkdir(parents=True, exist_ok=True)
+        write_toml({"include": [str(MISE_CONFIG)]}, global_config)
         print(f"  written {MISE_CONFIG}")
         print()
 

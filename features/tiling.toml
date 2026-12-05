@@ -9,6 +9,7 @@ cask = ["nikitabobko/tap/aerospace"]
 [glazewm]
 description = "GlazeWM tiling WM"
 dotfiles = ["dotfiles/dot_glzr"]
+archive = true
 platforms = ["macos"]
 taps = ["glzr-io/tap"]
 cask = ["glzr-io/tap/glazewm", "glzr-io/tap/zebar"]
@@ -26,7 +27,11 @@ archive = true
 dotfiles = ["dotfiles/dot_config/komorebi"]
 platforms = ["macos"]
 taps = ["lgug2z/tap", "koekeishiya/formulae", "FelixKratz/formulae"]
-brew = ["lgug2z/tap/komorebi-for-mac", "koekeishiya/formulae/skhd", "FelixKratz/formulae/borders"]
+brew = [
+  "lgug2z/tap/komorebi-for-mac",
+  "koekeishiya/formulae/skhd",
+  "FelixKratz/formulae/borders",
+]
 
 [mangowm]
 description = "MangoWM scrolling Wayland compositor for Fedora"
@@ -50,13 +55,38 @@ brew = ["acsandmann/tap/rift"]
 
 [wayland]
 description = "Shared Wayland desktop utilities"
-dotfiles = ["dotfiles/dot_config/noctalia", "dotfiles/dot_local/share/noctalia", "dotfiles/dot_config/cava", "dotfiles/dot_config/autostart", "dotfiles/dot_config/systemd"]
+dotfiles = [
+  "dotfiles/dot_config/noctalia",
+  "dotfiles/dot_local/share/noctalia",
+  "dotfiles/dot_config/cava",
+  "dotfiles/dot_config/autostart",
+  "dotfiles/dot_config/systemd",
+]
 platforms = ["linux"]
-dnf = ["brightnessctl", "cliphist", "grim", "playerctl", "slurp", "wf-recorder", "wireplumber", "wl-clipboard", "xdg-desktop-portal-wlr", "ydotool"]
+dnf = [
+  "brightnessctl",
+  "cliphist",
+  "grim",
+  "playerctl",
+  "slurp",
+  "wf-recorder",
+  "wireplumber",
+  "wl-clipboard",
+  "xdg-desktop-portal-wlr",
+  "ydotool",
+]
 
 [yabai]
 description = "yabai tiling WM for macOS"
-dotfiles = ["dotfiles/dot_config/yabai", "dotfiles/dot_config/skhd", "dotfiles/dot_config/borders"]
+dotfiles = [
+  "dotfiles/dot_config/yabai",
+  "dotfiles/dot_config/skhd",
+  "dotfiles/dot_config/borders",
+]
 platforms = ["macos"]
 taps = ["koekeishiya/formulae", "FelixKratz/formulae"]
-brew = ["koekeishiya/formulae/yabai", "koekeishiya/formulae/skhd", "FelixKratz/formulae/borders"]
+brew = [
+  "koekeishiya/formulae/yabai",
+  "koekeishiya/formulae/skhd",
+  "FelixKratz/formulae/borders",
+]

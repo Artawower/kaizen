@@ -13,7 +13,12 @@ post_install = "features/hooks/language-learning/post_install.py"
 
 [media]
 description = "Media players: VLC, Spotube"
-dotfiles = ["dotfiles/dot_local/bin/executable_audacity", "dotfiles/dot_local/bin/symlink_audacity4", "dotfiles/dot_local/share/applications/audacity.desktop.tmpl", "dotfiles/dot_local/share/applications/symlink_audacity4.desktop"]
+dotfiles = [
+  "dotfiles/dot_local/bin/executable_audacity",
+  "dotfiles/dot_local/bin/symlink_audacity4",
+  "dotfiles/dot_local/share/applications/audacity.desktop.tmpl",
+  "dotfiles/dot_local/share/applications/symlink_audacity4.desktop",
+]
 taps = ["krtirtho/apps"]
 cask = [
   "vlc",
@@ -21,7 +26,7 @@ cask = [
 ]
 dnf = ["vlc", "audacity"]
 apt = ["vlc"]
-tools = {"pipx:yt-dlp" = "latest"}
+tools = { "pipx:yt-dlp" = "latest" }
 
 [media-creation]
 description = "Tools for content creation"
@@ -36,11 +41,11 @@ apt = ["obsidian"]
 [screencast]
 description = "Screencasting and demo tools"
 platforms = ["macos"]
-cask = ["licecap", "keycastr"]
+cask = ["licecap", "keyty"]
 
 [security]
 description = "Security: firewall, password manager, VPN"
-cask = ["lulu", "bitwarden", "openvpn-connect", "amneziavpn", "rustdesk"]
+cask = ["lulu", "bitwarden", "amneziavpn", "rustdesk"]
 dnf = ["bitwarden-cli", "lynis"]
 apt = ["bitwarden-cli", "lynis"]
 
@@ -58,9 +63,13 @@ cask = [
   "clop",
   "marta",
   "pearcleaner",
-  "vicinae"
+  "vicinae",
 ]
-dotfiles = ["dotfiles/dot_config/vicinae", "dotfiles/dot_local/share/vicinae", "dotfiles/dot_config/launchagents"]
+dotfiles = [
+  "dotfiles/dot_config/vicinae",
+  "dotfiles/dot_local/share/vicinae",
+  "dotfiles/dot_config/launchagents",
+]
 post_install = "features/hooks/utilities/post_install.py"
 
 [utilities.bootstrap.macos.defaults."com.apple.dock"]

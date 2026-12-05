@@ -73,6 +73,9 @@ match in order as well as value. These checks cover declarations, not arbitrary
 runtime conflicts between unrelated system packages.
 
 Kaizen merges applicable =tools= in discovery order into =~/.config/mise.toml=.
+The generated =~/.config/mise/conf.d/kaizen.toml= includes that file globally,
+so tools remain available outside the home directory. Existing global mise
+configuration remains user-owned and overrides this fragment.
 User =[tools]= in =~/.config/kaizen/dependencies.toml= overrides feature versions.
 Developer =bump= captures live versions into applicable feature sections while
 preserving other sections and user-owned tool overrides.

@@ -4,6 +4,7 @@ set -euo pipefail
 PROJECT_DIR=$(cd "$(dirname "$0")/.." && pwd)
 KAIZEN_PATH="$PROJECT_DIR/kaizen.py" python3 <<'PY'
 import importlib.util
+import json
 import os
 import shlex
 import shutil
@@ -183,6 +184,33 @@ class DependenciesTests(unittest.TestCase):
         self.assertEqual(kaizen.read_toml(kaizen.MISE_CONFIG)["tools"], config["tools"])
         self.instance._generate_mise_config([], {})
         self.assertFalse(kaizen.MISE_CONFIG.exists())
+
+    @unittest.skipUnless(shutil.which("mise"), "requires mise")
+    def test_generated_tools_are_visible_outside_home(self):
+        home = self.root / "home"
+        external = self.root / "external"
+        external.mkdir()
+        config = home / ".config/mise/config.toml"
+        content = '[tools]\nnode = "22"\n'
+        write(config, content)
+        environment = {key: value for key, value in os.environ.items() if not key.startswith("MISE_")}
+        environment.update(
+            HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+            MISE_CONFIG_DIR=str(config.parent), MISE_SYSTEM_CONFIG_DIR=str(self.root / "system"),
+            MISE_CACHE_DIR=str(self.root / "cache"), MISE_STATE_DIR=str(self.root / "state"),
+        )
+        with patch.object(kaizen, "MISE_CONFIG", home / ".config/mise.toml"):
+            for tools in [{"taplo": "0.10.0"}, {}]:
+                self.instance._generate_mise_config([feature(tools=tools)], {})
+                result = subprocess.run(
+                    ["mise", "config", "ls", "--json"], cwd=external,
+                    env=environment, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                loaded = {tool for item in json.loads(result.stdout) for tool in item["tools"]}
+                self.assertEqual("taplo" in loaded, bool(tools))
+                self.assertIn("node", loaded)
+                self.assertEqual(config.read_text(), content)
 
     def test_bootstrap_merging_conflicts_and_reserved_fields(self):
         first = feature("one", bootstrap={"macos": {"dock": {"tilesize": 32}}})
