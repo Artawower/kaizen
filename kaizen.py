@@ -22,7 +22,8 @@ CONFIG_FILE = Path.home() / ".config" / "kaizen" / "config.toml"
 USER_DEPENDENCIES_FILE = CONFIG_FILE.with_name("dependencies.toml")
 CONFIG_EXAMPLE_FILE = KAIZEN_DIR / "config.example.toml"
 USER_DATA_FILE = DOTFILES_DIR / ".chezmoidata" / "99-user.toml"
-MISE_CONFIG = Path.home() / ".config" / "mise.toml"
+MISE_CONFIG = Path.home() / ".config" / "mise" / "conf.d" / "kaizen.toml"
+LEGACY_MISE_CONFIG = Path.home() / ".config" / "mise.toml"
 BOOTSTRAP_CONFIG = CONFIG_FILE.with_name("bootstrap.toml")
 
 _CAPTURE_PATHS = [
@@ -977,7 +978,7 @@ class Kaizen:
 
         if shutil.which("mise") and _confirm(
             "[mise] Prune tool versions not referenced by any mise config? "
-            "After `sync --feature`, the global mise.toml lists only the selected "
+            "After `sync --feature`, the generated mise config lists only the selected "
             "features, so tools of other features will be removed."
         ):
             _ = subprocess.run(["mise", "prune", "--yes"], check=False)
@@ -1100,18 +1101,17 @@ class Kaizen:
         for feature in features:
             tools.update(feature.tools)
         tools.update(_string_map(user_dependencies.get("tools")))
-        global_config = MISE_CONFIG.with_name("mise") / "conf.d" / "kaizen.toml"
-        if not tools:
-            global_config.unlink(missing_ok=True)
+        migrate_legacy = load_toml(MISE_CONFIG) == {"include": [str(LEGACY_MISE_CONFIG)]}
+        if tools:
+            print("[mise config]")
+            MISE_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+            _write_mise_toml(tools, MISE_CONFIG)
+            print(f"  written {MISE_CONFIG}")
+            print()
+        else:
             MISE_CONFIG.unlink(missing_ok=True)
-            return
-        print("[mise config]")
-        MISE_CONFIG.parent.mkdir(parents=True, exist_ok=True)
-        _write_mise_toml(tools, MISE_CONFIG)
-        global_config.parent.mkdir(parents=True, exist_ok=True)
-        write_toml({"include": [str(MISE_CONFIG)]}, global_config)
-        print(f"  written {MISE_CONFIG}")
-        print()
+        if migrate_legacy:
+            LEGACY_MISE_CONFIG.unlink(missing_ok=True)
 
     def _capture_mise_versions(
         self, features: list[Feature], user_tools: set[str]

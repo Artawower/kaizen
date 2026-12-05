@@ -1,11 +1,27 @@
 [ai]
 description = "AI coding agents and tooling"
-dotfiles = ["dotfiles/dot_claude/private_settings.json", "dotfiles/dot_pi", "dotfiles/dot_omp", "dotfiles/dot_agents", "dotfiles/literal_AGENTS.md", "dotfiles/dot_config/eca", "dotfiles/dot_config/opencode", "dotfiles/dot_config/github-copilot", "dotfiles/dot_config/gh-copilot"]
-skills = ["dietrichgebert/ponytail@ponytail", "mattpocock/skills@retro", "mattpocock/skills@grill-me", "mattpocock/skills@grill-with-docs", "microsoft/playwright-cli@playwright-cli"]
+dotfiles = [
+  "dotfiles/dot_claude/private_settings.json",
+  "dotfiles/dot_pi",
+  "dotfiles/dot_omp",
+  "dotfiles/dot_agents",
+  "dotfiles/literal_AGENTS.md",
+  "dotfiles/dot_config/eca",
+  "dotfiles/dot_config/opencode",
+  "dotfiles/dot_config/github-copilot",
+  "dotfiles/dot_config/gh-copilot",
+]
+skills = [
+  "dietrichgebert/ponytail@ponytail",
+  "mattpocock/skills@retro",
+  "mattpocock/skills@grill-me",
+  "mattpocock/skills@grill-with-docs",
+  "microsoft/playwright-cli@playwright-cli",
+]
 packages = ["podman"]
 brew = ["terminal-notifier"]
 cask = ["claude-code"]
-tools = {"go:github.com/MichaelKinsy/PiG/cmd/pig" = "latest", "npm:@earendil-works/pi-coding-agent" = "latest", "npm:@playwright/cli" = "0.1.25", "npm:skills" = "latest"}
+tools = { "go:github.com/MichaelKinsy/PiG/cmd/pig" = "latest", "npm:@earendil-works/pi-coding-agent" = "latest", "npm:@playwright/cli" = "0.1.25", "npm:skills" = "latest" }
 
 [api]
 description = "API client tools"
@@ -31,9 +47,29 @@ archive = true
 
 [terminal]
 description = "CLI terminal utilities and Nushell"
-dotfiles = ["dotfiles/dot_config/nushell", "dotfiles/dot_config/kaizen/encrypted_private_secrets.env.age", "dotfiles/private_Library/private_Application Support/nushell", "dotfiles/dot_config/starship.toml", "dotfiles/dot_config/yazi", "dotfiles/dot_config/herdr", "dotfiles/dot_config/atuin", "dotfiles/dot_config/carapace", "dotfiles/private_Library/private_Application Support/carapace"]
-packages = ["herdr", "dtach", "yazi", "starship", "zoxide", "eza", "fastfetch", "direnv", "nushell"]
-tools = {carapace = "1.8.5"}
+dotfiles = [
+  "dotfiles/dot_config/nushell",
+  "dotfiles/dot_config/kaizen/encrypted_private_secrets.env.age",
+  "dotfiles/private_Library/private_Application Support/nushell",
+  "dotfiles/dot_config/starship.toml",
+  "dotfiles/dot_config/yazi",
+  "dotfiles/dot_config/herdr",
+  "dotfiles/dot_config/atuin",
+  "dotfiles/dot_config/carapace",
+  "dotfiles/private_Library/private_Application Support/carapace",
+]
+packages = [
+  "herdr",
+  "dtach",
+  "yazi",
+  "starship",
+  "zoxide",
+  "eza",
+  "fastfetch",
+  "direnv",
+  "nushell",
+]
+tools = { carapace = "1.8.5" }
 
 [ghostty]
 description = "Ghostty graphical terminal"
@@ -43,19 +79,22 @@ flatpak = ["com.mitchellh.ghostty"]
 
 [language-tools]
 description = "Shared language servers and formatters"
-tools = {"npm:typescript-language-server" = "latest", "npm:vscode-langservers-extracted" = "4.10.0", "npm:yaml-language-server" = "latest", "github:github/copilot-language-server-release" = "1.576.0", "cargo:kdlfmt" = "latest", "cargo:codebook-lsp" = "latest", "npm:lua-fmt" = "2.6.0", "cargo:runner-run" = "latest", taplo = "latest"}
+tools = { "npm:typescript-language-server" = "latest", "npm:vscode-langservers-extracted" = "4.10.0", "npm:yaml-language-server" = "latest", "github:github/copilot-language-server-release" = "1.576.0", "cargo:kdlfmt" = "latest", "cargo:codebook-lsp" = "latest", "npm:lua-fmt" = "2.6.0", "cargo:runner-run" = "latest", taplo = "latest" }
 
 [rex]
 description = "Rex terminal multiplexer app"
 platforms = ["macos"]
 dotfiles = ["dotfiles/dot_config/rex", "dotfiles/dot_local/bin/symlink_rex"]
 post_install = "features/hooks/rex/post_install.py"
-bootstrap = {macos = {defaults = {"com.superlogical.rex" = {"Workspace.terminalCopyOnSelect" = true, "Workspace.terminalOptionKeyBehavior" = "actsAsAlt", "Workspace.interfaceStyle" = "modern", "Workspace.usesPaneGlass" = true}}}}
+bootstrap = { macos = { defaults = { "com.superlogical.rex" = { "Workspace.terminalCopyOnSelect" = true, "Workspace.terminalOptionKeyBehavior" = "actsAsAlt", "Workspace.interfaceStyle" = "modern", "Workspace.usesPaneGlass" = true } } } }
 
 [tuios]
 description = "TUIOS terminal multiplexer"
-dotfiles = ["dotfiles/dot_config/tuios", "dotfiles/private_Library/private_Application Support/private_tuios"]
-tools = {"github:Gaurav-Gosain/tuios" = "latest"}
+dotfiles = [
+  "dotfiles/dot_config/tuios",
+  "dotfiles/private_Library/private_Application Support/private_tuios",
+]
+tools = { "github:Gaurav-Gosain/tuios" = "latest" }
 
 [wezterm]
 description = "WezTerm terminal configuration experiment"
@@ -78,10 +117,19 @@ archive = true
 
 [vcs]
 description = "Version control tooling"
-dotfiles = ["dotfiles/dot_config/git", "dotfiles/dot_config/jj", "dotfiles/dot_config/jjui", "dotfiles/dot_config/gitu", "dotfiles/dot_config/tuicr", "dotfiles/dot_config/dot_gitignore", "dotfiles/dot_config/scripts/executable_jj-bisect", "dotfiles/dot_config/scripts/executable_jj-bisect.py"]
+dotfiles = [
+  "dotfiles/dot_config/git",
+  "dotfiles/dot_config/jj",
+  "dotfiles/dot_config/jjui",
+  "dotfiles/dot_config/gitu",
+  "dotfiles/dot_config/tuicr",
+  "dotfiles/dot_config/dot_gitignore",
+  "dotfiles/dot_config/scripts/executable_jj-bisect",
+  "dotfiles/dot_config/scripts/executable_jj-bisect.py",
+]
 packages = ["git", "gh", "jj", "git-delta", "gnupg", "pinentry"]
-package_names = {gnupg = {dnf = "gnupg2", apt = "gnupg2"}, pinentry = {brew = "pinentry-mac", apt = "pinentry-gnome3"}}
-tools = {"cargo:gitu" = "latest", "github:idursun/jjui" = "latest", "npm:git-trim" = "0.3.3", "github:agavra/tuicr" = "latest"}
+package_names = { gnupg = { dnf = "gnupg2", apt = "gnupg2" }, pinentry = { brew = "pinentry-mac", apt = "pinentry-gnome3" } }
+tools = { "cargo:gitu" = "latest", "github:idursun/jjui" = "latest", "npm:git-trim" = "0.3.3", "github:agavra/tuicr" = "latest" }
 
 [code-analying]
 brew = ["tokei"]

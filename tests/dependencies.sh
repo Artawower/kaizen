@@ -43,7 +43,8 @@ class DependenciesTests(unittest.TestCase):
             "CONFIG_FILE": self.root / "config.toml",
             "USER_DEPENDENCIES_FILE": self.root / "dependencies.toml",
             "USER_DATA_FILE": self.root / "dotfiles/.chezmoidata/99-user.toml",
-            "MISE_CONFIG": self.root / "global-mise.toml",
+            "MISE_CONFIG": self.root / "home/.config/mise/conf.d/kaizen.toml",
+            "LEGACY_MISE_CONFIG": self.root / "home/.config/mise.toml",
             "BOOTSTRAP_CONFIG": self.root / "bootstrap.toml",
         }
         for name, value in values.items():
@@ -140,6 +141,7 @@ class DependenciesTests(unittest.TestCase):
         self.assertEqual(result.stdout.count("tools/first"), 1)
         self.assertIn("tools/second", result.stdout)
         self.assertNotIn("tools/archived", result.stdout)
+        self.assertIn(str(home / ".config/mise/conf.d/kaizen.toml"), result.stdout)
         for name in ["unknown", "archived"]:
             result = subprocess.run([*command, "sync", "--feature", name, "--dry-run"], env=environment, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
@@ -185,8 +187,27 @@ class DependenciesTests(unittest.TestCase):
         self.instance._generate_mise_config([], {})
         self.assertFalse(kaizen.MISE_CONFIG.exists())
 
+    def test_legacy_generated_config_is_migrated(self):
+        legacy = self.root / "home/.config/mise.toml"
+        for tools in [{"node": "22"}, {}]:
+            with self.subTest(tools=tools):
+                write(legacy, '[tools]\nnode = "20"\n')
+                kaizen.MISE_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+                kaizen.write_toml({"include": [str(legacy)]}, kaizen.MISE_CONFIG)
+                self.instance._generate_mise_config([feature(tools=tools)], {})
+                self.assertFalse(legacy.exists())
+                self.assertEqual(kaizen.load_toml(kaizen.MISE_CONFIG), {"tools": tools} if tools else {})
+
+    def test_unowned_legacy_config_is_preserved(self):
+        legacy = self.root / "home/.config/mise.toml"
+        content = '[tools]\nnode = "20"\n'
+        write(legacy, content)
+        for tools in [{"node": "22"}, {}]:
+            self.instance._generate_mise_config([feature(tools=tools)], {})
+            self.assertEqual(legacy.read_text(), content)
+
     @unittest.skipUnless(shutil.which("mise"), "requires mise")
-    def test_generated_tools_are_visible_outside_home(self):
+    def test_generated_tools_are_global_and_user_overrides_work_inside_home(self):
         home = self.root / "home"
         external = self.root / "external"
         external.mkdir()
@@ -199,18 +220,28 @@ class DependenciesTests(unittest.TestCase):
             MISE_CONFIG_DIR=str(config.parent), MISE_SYSTEM_CONFIG_DIR=str(self.root / "system"),
             MISE_CACHE_DIR=str(self.root / "cache"), MISE_STATE_DIR=str(self.root / "state"),
         )
-        with patch.object(kaizen, "MISE_CONFIG", home / ".config/mise.toml"):
-            for tools in [{"taplo": "0.10.0"}, {}]:
+        project = home / "project"
+        project.mkdir()
+        with patch.object(kaizen, "MISE_CONFIG", home / ".config/mise/conf.d/kaizen.toml"):
+            write(kaizen.LEGACY_MISE_CONFIG, '[tools]\nnode = "20"\n')
+            kaizen.MISE_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+            kaizen.write_toml({"include": [str(kaizen.LEGACY_MISE_CONFIG)]}, kaizen.MISE_CONFIG)
+            for tools in [{"taplo": "0.10.0", "node": "20"}, {}]:
                 self.instance._generate_mise_config([feature(tools=tools)], {})
-                result = subprocess.run(
-                    ["mise", "config", "ls", "--json"], cwd=external,
-                    env=environment, capture_output=True, text=True,
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                loaded = {tool for item in json.loads(result.stdout) for tool in item["tools"]}
-                self.assertEqual("taplo" in loaded, bool(tools))
-                self.assertIn("node", loaded)
-                self.assertEqual(config.read_text(), content)
+                for directory in [external, project]:
+                    with self.subTest(tools=tools, directory=directory):
+                        result = subprocess.run(
+                            ["mise", "config", "ls", "--json"], cwd=directory,
+                            env=environment, capture_output=True, text=True,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        configs = json.loads(result.stdout)
+                        loaded = {tool for item in configs for tool in item["tools"]}
+                        self.assertEqual("taplo" in loaded, bool(tools))
+                        node_config = next(item["path"] for item in configs if "node" in item["tools"])
+                        self.assertEqual(Path(node_config).resolve(), config.resolve())
+                        self.assertEqual(config.read_text(), content)
+                self.assertEqual(kaizen.load_toml(kaizen.MISE_CONFIG), {"tools": tools} if tools else {})
 
     def test_bootstrap_merging_conflicts_and_reserved_fields(self):
         first = feature("one", bootstrap={"macos": {"dock": {"tilesize": 32}}})

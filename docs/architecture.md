@@ -53,7 +53,7 @@ plan before native commands run. This validates declarations, not repository
 availability or arbitrary system package conflicts. See
 [`feature-format.org`](feature-format.org) for the schema and alias rules.
 Mise tools merge in discovery order, then user dependencies. Bump updates each applicable section's inline `tools` table,
-preserving sibling sections, archived entries, and user-owned overrides. The resulting `~/.config/mise.toml` is generated and should
+preserving sibling sections, archived entries, and user-owned overrides. The resulting `~/.config/mise/conf.d/kaizen.toml` is generated and should
 not be edited as a source of truth.
 
 ## Commands

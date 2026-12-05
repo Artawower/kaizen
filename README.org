@@ -120,7 +120,7 @@ local changes. Run ~kaizen sync~ separately after an update.
 Linux packages become =[bootstrap.packages]= entries; real Homebrew runs in a
 pre-packages hook. Tools install before the sequential bootstrap task runs skills
 and feature hooks. Feature =bootstrap= tables supply native mise declarations,
-such as macOS defaults. The generated =~/.config/mise.toml= contains only tools
+such as macOS defaults. The generated =~/.config/mise/conf.d/kaizen.toml= contains only tools
 for normal interactive-shell activation; unrelated mise configs are excluded
 from the Kaizen execution, not overwritten.
 
