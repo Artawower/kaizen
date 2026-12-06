@@ -1,14 +1,13 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "hideThinkingBlock": true,
-  "quietStartup": true,
+  "quietStartup": "header",
   "externalEditor": "emacsclient -nw",
   "enableSkillCommands": true,
   "tuiMode": "fullscreen",
   "packages": [
     "npm:@estebanforge/pi-antigravity-bridge",
     "npm:@sherif-fanous/pi-catppuccin",
-    "npm:@mjakl/pi-dark-or-light",
     "npm:@thesethrose/pi-zai-provider",
     "npm:pi-alibaba-models",
     "npm:@benvargas/pi-claude-code-use",
@@ -26,14 +25,19 @@
     },
     "npm:pi-secret-guard",
     "npm:pi-notify",
-    "npm:pi-copy-output",
     "npm:pi-session-switch",
     "npm:pi-jj-auto",
+    "npm:pi-prompt-template-model",
+    {
+      "source": "npm:@dietrichgebert/ponytail",
+      "skills": [
+        "!skills/ponytail/SKILL.md"
+      ]
+    },
     "npm:@tomooshi/condensed-milk-pi",
-    "npm:pi-observational-memory",
+    "npm:billion-context",
     "npm:@observal/pi-insights",
     "npm:pi-provider-fallback",
-    "npm:pi-open-tui",
     "npm:@singh-gur/pi-usage",
     "npm:pi-context-view",
     "npm:pi-trace-extension",
@@ -46,12 +50,7 @@
   "defaultThinkingLevel": "high",
   "collapseChangelog": true,
   "autocompleteMaxVisible": 3,
-  "theme": "catppuccin-macchiato",
-  "dark-or-light": {
-    "dark": "catppuccin-mocha",
-    "light": "catppuccin-latte",
-    "default": "light"
-  },
+  "theme": "catppuccin-latte/catppuccin-mocha",
   "servitors": {
     "extensions": [
       "npm:@tian.zuo/pi-antigravity"
