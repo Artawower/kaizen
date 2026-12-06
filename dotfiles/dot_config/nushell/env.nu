@@ -10,7 +10,6 @@ $env.PIG_USE_PI_DIRS = "1"
 
 if (sys host | get name) == "Darwin" {
     $env.DOTNET_ROOT = "/usr/local/share/dotnet"
-    $env.TMPDIR = "/tmp"
     let sdk = ($env.HOME | path join "Library/Android/sdk")
     $env.ANDROID_SDK_ROOT = $sdk
     $env.ANDROID_HOME = $sdk
