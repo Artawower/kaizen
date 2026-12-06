@@ -169,6 +169,21 @@ rex.action{
 
 local scratch_zoom = {}
 
+local function scratch_restore_zoom(window)
+  local zoom = scratch_zoom[window.window_id]
+  scratch_zoom[window.window_id] = nil
+  if not zoom then return end
+  for _, layer in ipairs(window.layers) do
+    for _, block in ipairs(layer.blocks) do
+      if block.block_id == zoom then
+        local _, err = rex.session.zoom_block{ block_id = zoom, zoom = true }
+        if err then error(err, 0) end
+        return
+      end
+    end
+  end
+end
+
 rex.action{
   name = "scratch_toggle",
   title = "Toggle Scratch Terminal",
@@ -188,28 +203,40 @@ rex.action{
         end
         local _, err = rex.session.set_layer_state{ layer_id = layer.layer_id, state = hidden and "normal" or "minimized", focus = hidden }
         if err then error(err, 0) end
-        if not hidden and scratch_zoom[window.window_id] then
-          local zoom = scratch_zoom[window.window_id]
-          scratch_zoom[window.window_id] = nil
-          for _, candidate in ipairs(window.layers) do
-            for _, block in ipairs(candidate.blocks) do
-              if block.block_id == zoom then
-                local _, err = rex.session.zoom_block{ block_id = zoom, zoom = true }
-                if err then error(err, 0) end
-                return
-              end
-            end
-          end
-        end
+        if not hidden then scratch_restore_zoom(window) end
         return
       end
     end
     scratch_zoom[window.window_id] = window.zoomed_block_id
+    for _, source in ipairs(view.windows) do
+      for _, layer in ipairs(source.layers) do
+        if layer.kind ~= "tiled" and layer.blocks[1] and layer.blocks[1].label == "scratch" then
+          local anchor
+          for _, target in ipairs(window.layers) do
+            if target.kind == "tiled" and target.blocks[1] then anchor = target.blocks[1].block_id end
+          end
+          if not anchor then error("Scratch transfer requires a tiled pane in the destination tab", 0) end
+          local _, err = rex.session.set_layer_state{ layer_id = layer.layer_id, state = "minimized" }
+          if err then error(err, 0) end
+          scratch_restore_zoom(source)
+          local block_id = layer.blocks[1].block_id
+          local _, err = rex.session.move_block{ block_id = block_id, anchor_block_id = anchor }
+          if err then error(err, 0) end
+          local floated, err = rex.session.float_block{ block_id = block_id, bounds = layer.bounds }
+          if err then error(err, 0) end
+          local _, err = rex.session.set_layer_state{ layer_id = floated.layer_id, state = "normal", focus = true }
+          if err then error(err, 0) end
+          return
+        end
+      end
+    end
+    local process = rex.block.call(pane_terminal, "process", { block_id = window.focused_block_id }) or {}
+    local cwd = (process.foreground or {}).cwd or (process.child or {}).cwd
     local _, err = rex.session.new_layer{
       window_id = window.window_id,
       bounds = { 0.1, 0.1, 0.8, 0.8 },
       focus = true,
-      layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = {{ $shell | quote }} } } },
+      layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = {{ $shell | quote }}, cwd = cwd } } },
     }
     if err then error(err, 0) end
   end,
