@@ -10,7 +10,7 @@
     "npm:@sherif-fanous/pi-catppuccin",
     "npm:@thesethrose/pi-zai-provider",
     "npm:pi-alibaba-models",
-    "npm:@benvargas/pi-claude-code-use",
+    "npm:pi-claude-bridge",
     "npm:pi-opencode-bridge",
     "git:github.com/Artawower/pi-servitors",
     {
