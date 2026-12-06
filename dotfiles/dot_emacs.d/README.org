@@ -1618,6 +1618,7 @@ Bookmark for navigation inside file
 #+END_SRC
 ** System clipboard
 #+BEGIN_SRC emacs-lisp
+(setq save-interprogram-paste-before-kill t)
 (use-package xclip
   :if (or (and (eq system-type 'darwin)
                (executable-find "pbcopy")
