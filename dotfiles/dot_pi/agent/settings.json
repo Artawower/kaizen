@@ -6,12 +6,28 @@
   "enableSkillCommands": true,
   "tuiMode": "fullscreen",
   "packages": [
-    "npm:@estebanforge/pi-antigravity-bridge",
+    {
+      "source": "npm:@estebanforge/pi-antigravity-bridge",
+      "extensions": ["-index.ts"]
+    },
     "npm:@sherif-fanous/pi-catppuccin",
-    "npm:@thesethrose/pi-zai-provider",
-    "npm:pi-alibaba-models",
+    {
+      "source": "npm:@thesethrose/pi-zai-provider",
+      "extensions": ["-index.ts"]
+    },
+    {
+      "source": "npm:pi-alibaba-models",
+      "extensions": [
+        "-extensions/alibaba.ts",
+        "-extensions/catalog-json.ts",
+        "-extensions/auth-compat.ts"
+      ]
+    },
     "npm:pi-claude-bridge",
-    "npm:pi-opencode-bridge",
+    {
+      "source": "npm:pi-opencode-bridge",
+      "extensions": ["-index.ts"]
+    },
     "git:github.com/Artawower/pi-servitors",
     {
       "source": "npm:pi-lens",
