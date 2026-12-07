@@ -139,7 +139,7 @@ end
 rex.action{
   name = "focus_keep_zoom",
   title = "Focus Pane, Keeping Zoom",
-  args = { direction = "string" },
+  args = { direction = "string", wrap = "boolean?" },
   run = function(ctx, args)
     local view = rex.session.view{}
     local zoomed = false
@@ -149,9 +149,9 @@ rex.action{
       end
     end
     if args.direction == "next" then
-      rex.session.focus_next_pane{}
+      rex.session.focus_next_pane{ wrap = args.wrap }
     elseif args.direction == "previous" then
-      rex.session.focus_previous_pane{}
+      rex.session.focus_previous_pane{ wrap = args.wrap }
     else
       rex.session.focus_direction{ direction = args.direction }
     end
@@ -348,6 +348,8 @@ rex.bind("cmd+alt+shift+l", "focus_keep_zoom", { direction = "right" })
 rex.bind("cmd+alt+shift+[KeyU]", "focus_keep_zoom", { direction = "right" })
 
 rex.bind("alt+tab", "focus_keep_zoom", { direction = "next" })
+rex.bind("cmd+alt+shift+.", "focus_keep_zoom", { direction = "next", wrap = true })
+rex.bind("cmd+alt+shift+[Period]", "focus_keep_zoom", { direction = "next", wrap = true })
 rex.bind("cmd+alt+shift+[KeyJ]", "pane_pick")
 rex.bind("alt+shift+tab", "focus_keep_zoom", { direction = "previous" })
 
