@@ -167,6 +167,25 @@ rex.action{
   end,
 }
 
+rex.action{
+  name = "pane_close_or_tab",
+  title = "Close Pane or Last Pane's Tab",
+  run = function(ctx, args)
+    local view, err = rex.session.view{}
+    if err then error(err, 0) end
+    for _, window in ipairs(view.windows or {}) do
+      if window.window_id == view.active_window_id then
+        local count = 0
+        for _, layer in ipairs(window.layers) do
+          count = count + #layer.blocks
+        end
+        rex.client.queue(count == 1 and "client.tab.close" or "pane.close")
+        return
+      end
+    end
+  end,
+}
+
 local scratch_zoom = {}
 
 local function scratch_restore_zoom(window)
@@ -332,8 +351,8 @@ rex.bind("alt+tab", "focus_keep_zoom", { direction = "next" })
 rex.bind("cmd+alt+shift+[KeyJ]", "pane_pick")
 rex.bind("alt+shift+tab", "focus_keep_zoom", { direction = "previous" })
 
-rex.bind("cmd+alt+shift+d", "pane.close")
-rex.bind("cmd+alt+shift+[KeyG]", "pane.close")
+rex.bind("cmd+alt+shift+d", "pane_close_or_tab")
+rex.bind("cmd+alt+shift+[KeyG]", "pane_close_or_tab")
 rex.bind("cmd+alt+shift+f", "pane.zoom")
 rex.bind("cmd+alt+shift+[KeyE]", "pane.zoom")
 rex.bind("f20", "client.close")
@@ -387,8 +406,8 @@ rex.bind("ctrl+[KeyB]>[KeyV]", "pane.split", { direction = "right" })
 rex.bind("ctrl+b>\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+b>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+b>-", "pane.split", { direction = "down" })
-rex.bind("ctrl+b>x", "pane.close")
-rex.bind("ctrl+[KeyB]>[KeyX]", "pane.close")
+rex.bind("ctrl+b>x", "pane_close_or_tab")
+rex.bind("ctrl+[KeyB]>[KeyX]", "pane_close_or_tab")
 rex.bind("ctrl+b>f", "pane.zoom")
 rex.bind("ctrl+[KeyB]>[KeyE]", "pane.zoom")
 rex.bind("ctrl+b>n", "focus_keep_zoom", { direction = "next" })
@@ -428,8 +447,8 @@ rex.bind("ctrl+[KeyB]>[KeyS]>[KeyU]", "pane.resize", { direction = "right" })
 
 rex.bind("ctrl+b>t>n", "pane.split.auto")
 rex.bind("ctrl+[KeyB]>[KeyF]>[KeyJ]", "pane.split.auto")
-rex.bind("ctrl+b>t>x", "pane.close")
-rex.bind("ctrl+[KeyB]>[KeyF]>[KeyX]", "pane.close")
+rex.bind("ctrl+b>t>x", "pane_close_or_tab")
+rex.bind("ctrl+[KeyB]>[KeyF]>[KeyX]", "pane_close_or_tab")
 rex.bind("ctrl+b>t>r", "pane.rename")
 rex.bind("ctrl+[KeyB]>[KeyF]>[KeyS]", "pane.rename")
 
