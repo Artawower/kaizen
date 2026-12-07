@@ -221,6 +221,7 @@ app_rules = [
   { app_id = "org.audacityteam.audacity4", workspace = "REC" },
   { app_name = "audacity", workspace = "REC" },
   { app_id = "com.obsproject.obs-studio", workspace = "REC" },
+  { app_id = "ai.storyteller.filmcraft", workspace = "REC" },
   { app_id = "org.kde.Kdenlive", workspace = "REC" },
   { app_id = "com.Youlean.standalone.Youlean-Loudness-Meter-2", workspace = "REC" },
 
