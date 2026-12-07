@@ -95,18 +95,12 @@ font_size = 14
 
 This repo uses **jj**. Never use `git commit` or `git add`.
 
-GPG signing is broken (nix-gpg removed). Always run jj with:
-
-```bash
-jj --config 'signing.behavior="drop"' <command>
-```
-
 Standard workflow:
 
 ```bash
-jj --config 'signing.behavior="drop"' log -r @   # check current revision
-jj --config 'signing.behavior="drop"' new -m "..."  # new revision if scope differs
-jj --config 'signing.behavior="drop"' describe -m "..."  # update description
+jj log -r @   # check current revision
+jj new -m "..."  # new revision if scope differs
+jj describe -m "..."  # update description
 ```
 
 ## Code rules

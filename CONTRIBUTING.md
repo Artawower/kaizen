@@ -53,11 +53,11 @@ are not versioned. External skills remain upstream-managed and immutable.
 
 ## Version control
 
-Use Jujutsu. Keep one logical change per revision and disable broken signing:
+Use Jujutsu. Keep one logical change per revision:
 
 ```bash
-jj --config 'signing.behavior="drop"' status
-jj --config 'signing.behavior="drop"' describe -m "chore: describe the actual change"
+jj status
+jj describe -m "chore: describe the actual change"
 ```
 
 Do not publish changes without explicit approval.
