@@ -31,9 +31,6 @@ alias bi = bun install
 alias bis = bun install --exact --save
 alias bid = bun install --exact --save --dev
 
-alias m = minikube
-alias ms = minikube start --driver=docker --alsologtostderr
-alias md = minikube dashboard
 alias kg = kubectl get
 
 alias dc = docker compose
