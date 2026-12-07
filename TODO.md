@@ -11,6 +11,7 @@
   - apt = ["ripgrep", "fd-find", "fzf", "jq", "tree", "htop", "ncdu", "sqlite", "pandoc", "wget", "dash", "kondo"]
   - половину можно задекларировать в похожих местах.. и только если есть разница, отдельно... правда нужно как-то убедиться что при установке нет конфликтов.. например если общий модуль fd-find.. в другом месте fd.. что если 2 мето попробует поставить не тот модуль? 🤔 как-то нужно определить это
 - [ ] **Task per time PI agent.** — Is it possible to show how much time/tokens were consumed by one session? When agent stoped working in PI?
+- [ ] **Helixel, multicuror issue with ()** — When I use multicursors and press () instead of inserting it.. it jumps through cursors.. id doesn't make sense at all
 
 ## Later
 
