@@ -1,7 +1,6 @@
 vim.pack.add({
   { src = "https://github.com/DrKJeff16/project.nvim" },
   { src = "https://github.com/rmagatti/auto-session" },
-  { src = "https://github.com/folke/snacks.nvim" },
 })
 
 vim.pack.add({
@@ -66,7 +65,7 @@ require("project").setup({
   },
 })
 
-require("helpers").map("n", { "<leader>pp", "<leader>кк" }, function()
+require("kaizen.keymap").map("n", "<leader>pp", function()
   require("project.extensions.snacks").pick()
 end, {
   desc = "Projects",

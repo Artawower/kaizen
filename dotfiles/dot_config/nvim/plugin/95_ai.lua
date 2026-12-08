@@ -1,4 +1,4 @@
-local map = require("helpers").map
+local map = require("kaizen.keymap").map
 
 vim.pack.add({
   {
@@ -31,62 +31,58 @@ vim.pack.add({
       after = function()
         require("minuet").setup({
           provider = "openai_fim_compatible",
+
+          -- One request, short context: a 1.5B local model loops on long prompts.
+          n_completions = 1,
+          context_window = 4000,
+
+          -- FIM providers have these filters disabled by default. Enable them so
+          -- text already before/after the cursor is trimmed from the suggestion
+          -- (this is what produces "keys()f._allergens.keys()" duplicates).
+          before_cursor_filter_length = 2,
+          after_cursor_filter_length = 15,
+
           virtualtext = {
             auto_trigger_ft = { "*" },
             keymap = {
-              accept = "<D-i>",
-              accept_line = "<D-/>",
-              next = "<D-]>",
-              prev = "<D-[>",
+              accept = "<C-y>",
+              accept_line = "<C-/>",
+              next = "<C-]>",
             },
           },
+
           provider_options = {
             openai_fim_compatible = {
-              api_key = "TERM",
+              api_key = "TERM", -- Ollama needs no key, but the option must name a set env var
               name = "Ollama",
               end_point = "http://localhost:11434/v1/completions",
               model = "qwen2.5-coder:1.5b",
               optional = {
-                max_tokens = 256,
+                max_tokens = 64, -- short ghost text; long output is where the model loops
                 top_p = 0.9,
+                temperature = 0.2,
+                stop = { "\n\n" },
               },
             },
           },
         })
-        local virtualtext_config = require("minuet").config.virtualtext
-        local auto_trigger_ft = virtualtext_config.auto_trigger_ft or {}
-        local ignored_filetypes = virtualtext_config.auto_trigger_ignore_ft or {}
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-          if vim.api.nvim_buf_is_loaded(buf) then
-            local filetype = vim.bo[buf].filetype
-            if filetype ~= "" then
-              vim.b[buf].minuet_virtual_text_auto_trigger = (
-                vim.tbl_contains(auto_trigger_ft, "*") or vim.tbl_contains(auto_trigger_ft, filetype)
-              ) and not vim.tbl_contains(ignored_filetypes, filetype)
-            end
-          end
-        end
-        local minuet_action = require("minuet.virtualtext").action
-        vim.keymap.set("i", "<C-y>", minuet_action.accept, { desc = "Accept Minuet suggestion" })
-        vim.keymap.set("i", "<C-]>", minuet_action.next, { desc = "Next Minuet suggestion" })
-        vim.keymap.set("i", "<C-/>", minuet_action.accept_line, { desc = "Accept Minuet line" })
       end,
     },
   },
 }, { load = require("lz.n").load })
 
 
-map({ "x", "n" }, { "<leader>rs", "<leader>ыв" }, function()
+map({ "x", "n" }, "<leader>rs", function()
   require("lz.n").trigger_load("postilla.nvim")
   vim.cmd.PostillaStart()
 end, { desc = "Start AI review session" })
 
-map({ "x", "n" }, { "<leader>rc", "<leader>ыс" }, function()
+map({ "x", "n" }, "<leader>rc", function()
   require("lz.n").trigger_load("postilla.nvim")
   vim.cmd.PostillaComment()
 end, { desc = "Comment to AI" })
 
-map({ "x", "n" }, { "<leader>rd", "<leader>ып" }, function()
+map({ "x", "n" }, "<leader>rd", function()
   require("lz.n").trigger_load("postilla.nvim")
   vim.cmd.PostillaDone()
 end, { desc = "Finish AI review" })

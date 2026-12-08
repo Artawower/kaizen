@@ -4,8 +4,6 @@ if command_shell == "" then
 end
 vim.opt.shell = command_shell
 
-vim.g.mapleader = " "
-
 vim.opt.clipboard = "unnamedplus"
 
 vim.opt.virtualedit = "onemore"
@@ -84,4 +82,12 @@ vim.pack.add({
 
 vim.opt.fillchars:append({
   eob = " ",
+})
+
+-- The Rex terminal config is a chezmoi template, but written as valid Lua: edit it with
+-- lua-language-server (types/rex.lua gives `rex.*` completion).
+vim.filetype.add({
+  pattern = {
+    [".*/rex/init%.lua%.tmpl"] = "lua",
+  },
 })

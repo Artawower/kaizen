@@ -22,55 +22,7 @@ vim.pack.add({
 }, { load = require("lz.n").load })
 
 local Snacks = require("snacks")
-local map = require("helpers").map
-
-local function split_grep_query(str)
-  local function find_unescaped(s, start)
-    local i = start or 1
-    while i <= #s do
-      local c = s:sub(i, i)
-      if c == "\\" then
-        i = i + 2
-      elseif c == "#" then
-        return i
-      else
-        i = i + 1
-      end
-    end
-    return nil
-  end
-
-  local s, f
-  if str:sub(1, 1) == "#" then
-    local second = find_unescaped(str, 2)
-    if second then
-      s = str:sub(2, second - 1)
-      f = str:sub(second + 1)
-    else
-      s = str
-    end
-  else
-    local pos = find_unescaped(str, 1)
-    if pos then
-      s = str:sub(1, pos - 1)
-      f = str:sub(pos + 1)
-    else
-      s = str
-    end
-  end
-
-  s = s:gsub("\\#", "#")
-
-  if f then
-    local filter_base, flags = f:match("^(.-)%s+%-%-%s*(.*)$")
-    if filter_base and flags then
-      f = filter_base
-      s = s .. " -- " .. flags
-    end
-  end
-
-  return s, f
-end
+local map = require("kaizen.keymap").map
 
 Snacks.setup({
   statuscolumn = {
@@ -101,7 +53,7 @@ Snacks.setup({
       grep = {
         filter = {
           transform = function(_, filter)
-            local s, f = split_grep_query(filter.search)
+            local s, f = require("kaizen.grep").split_query(filter.search)
             if s and f then
               filter.search = vim.trim(s)
               filter.pattern = vim.trim(f)
@@ -168,7 +120,7 @@ local function project_root()
 end
 
 -- Files
-map("n", { "<leader>ff", "<leader>уу" }, function()
+map("n", "<leader>ff", function()
   local root = project_root()
 
   Snacks.picker.smart({
@@ -200,57 +152,18 @@ end, {
 })
 
 -- Buffers
-map({ "n", "x" }, { "<leader>bb", "<leader>ии" }, function()
+map({ "n", "x" }, "<leader>bb", function()
   Snacks.picker.buffers()
 end, {
   desc = "Switch buffer",
 })
 
-local function find_snippets()
-  local context = require("blink.cmp.completion.trigger.context").new({
-    id = vim.uv.hrtime(),
-    providers = { "snippets" },
-    initial_trigger_kind = vim.lsp.protocol.CompletionTriggerKind.Invoked,
-    trigger_kind = vim.lsp.protocol.CompletionTriggerKind.Invoked,
-  })
-  local source = require("blink.cmp.sources.lib").get_provider_by_id("snippets")
-  local filetype = vim.bo.filetype
-
-  source.module:get_completions(context, function(result)
-    local items = {}
-    for _, snippet in ipairs(result.items) do
-      items[#items + 1] = {
-        text = snippet.label .. "  " .. (snippet.description or ""):gsub("%s+", " "),
-        snippet = snippet.insertText,
-        preview = { text = snippet.insertText, ft = filetype, loc = false },
-      }
-    end
-
-    Snacks.picker.pick({
-      title = "Snippets",
-      items = items,
-      format = "text",
-      preview = "preview",
-      layout = { hidden = {} },
-      confirm = function(picker, item)
-        picker:close()
-        if item then
-          vim.schedule(function()
-            if vim.api.nvim_win_is_valid(picker.main) then
-              vim.api.nvim_set_current_win(picker.main)
-              require("blink.cmp.config").snippets.expand(item.snippet)
-            end
-          end)
-        end
-      end,
-    })
-  end)
-end
-
-map("n", { "<leader>fs", "<leader>ув" }, find_snippets, { desc = "Find snippets" })
+map("n", "<leader>fs", function()
+  require("kaizen.snippets").pick()
+end, { desc = "Find snippets" })
 
 -- Recent project files
-map("n", { "<leader>fr", "<leader>уы" }, function()
+map("n", "<leader>fr", function()
   Snacks.picker.recent({
     filter = {
       cwd = project_root(),
@@ -261,14 +174,14 @@ end, {
 })
 
 -- Recent files
-map("n", { "<leader>fR", "<leader>уЫ" }, function()
+map("n", "<leader>fR", function()
   Snacks.picker.recent()
 end, {
   desc = "Recent files",
 })
 
 -- Resume
-map("n", { "<leader>''", "<leader>ээ" }, function()
+map("n", "<leader>''", function()
   Snacks.picker.resume()
 end, {
   desc = "Resume latest search",
@@ -292,13 +205,6 @@ end, {
 
 -- LSP pickers
 
--- Definitions
-map("n", "gd", function()
-  Snacks.picker.lsp_definitions()
-end, {
-  desc = "Go to definition",
-})
-
 -- References
 map("n", "gr", function()
   Snacks.picker.lsp_references()
@@ -320,19 +226,19 @@ end, {
   desc = "Go to type definition",
 })
 
-map("n", { "<leader>ls", "<leader>гв" }, function()
+map("n", "<leader>ls", function()
   Snacks.picker.lsp_symbols()
 end, {
   desc = "Document symbols",
 })
 
-map("n", { "<leader>lS", "<leader>гВ" }, function()
+map("n", "<leader>lS", function()
   Snacks.picker.lsp_workspace_symbols()
 end, {
   desc = "Workspace symbols",
 })
 
-map("n", { "<leader>ld", "<leader>гп" }, function()
+map("n", "<leader>ld", function()
   Snacks.picker.diagnostics_buffer()
 end, {
   desc = "Diagnostics",
@@ -340,257 +246,51 @@ end, {
 
 -- Definition split
 
-local helpers = require("helpers")
-local function right_split()
-  return helpers.right_split()
-end
-
-local function open_location(win, item)
-  vim.api.nvim_win_call(win, function()
-    if item.bufnr and item.bufnr > 0 then
-      vim.api.nvim_win_set_buf(win, item.bufnr)
-    elseif item.filename then
-      vim.cmd.edit(vim.fn.fnameescape(item.filename))
-    end
-
-    vim.api.nvim_win_set_cursor(win, {
-      item.lnum or 1,
-      math.max((item.col or 1) - 1, 0),
-    })
-  end)
-end
-
-local function definition_right()
-  vim.lsp.buf.definition({
-    on_list = function(result)
-      if #result.items == 0 then
-        vim.notify("Definition not found", vim.log.levels.INFO)
-        return
-      end
-
-      local target = right_split()
-
-      if #result.items == 1 then
-        open_location(target, result.items[1])
-        vim.api.nvim_set_current_win(target)
-        return
-      end
-
-      vim.fn.setqflist({}, " ", result)
-
-      vim.api.nvim_set_current_win(target)
-      Snacks.picker.qflist()
-    end,
-  })
-end
-
-map("n", "gD", definition_right, {
+map("n", "gD", function()
+  require("kaizen.definition").open_right()
+end, {
   desc = "Go to definition in right split",
 })
 
+-- File info
 
-
--- Pick info about currenf file
-local function system(cmd)
-  local result = vim.fn.system(cmd)
-
-  if vim.v.shell_error ~= 0 then
-    return nil
-  end
-
-  return vim.trim(result)
-end
-
-local function file_info()
-  local file = vim.api.nvim_buf_get_name(0)
-
-  if file == "" then
-    vim.notify("Buffer has no file")
-    return
-  end
-
-  local absolute = vim.fn.fnamemodify(file, ":p")
-  local name = vim.fn.fnamemodify(file, ":t")
-  local dir = vim.fn.fnamemodify(file, ":p:h")
-  local relative = vim.fn.fnamemodify(file, ":.")
-
-  local root = system({ "git", "rev-parse", "--show-toplevel" })
-
-  local project_relative = relative
-
-  if root then
-    project_relative =
-        vim.fs.relpath(root, absolute) or relative
-  end
-
-  local remote = system({
-    "git",
-    "-C",
-    dir,
-    "remote",
-    "get-url",
-    "origin",
-  })
-
-  local commit = system({
-    "git",
-    "-C",
-    dir,
-    "rev-parse",
-    "--short",
-    "HEAD",
-  })
-
-  local stat = vim.uv.fs_stat(absolute)
-
-  local items = {
-    {
-      label = "File name",
-      value = name,
-    },
-    {
-      label = "Project path",
-      value = project_relative,
-    },
-    {
-      label = "Relative path",
-      value = relative,
-    },
-    {
-      label = "Absolute path",
-      value = absolute,
-    },
-    {
-      label = "Directory",
-      value = dir,
-    },
-    {
-      label = "Filetype",
-      value = vim.bo.filetype,
-    },
-    {
-      label = "File size",
-      value = stat and tostring(stat.size) or "?",
-    },
-    {
-      label = "Line count",
-      value = tostring(vim.api.nvim_buf_line_count(0)),
-    },
-  }
-
-  if remote then
-    table.insert(items, {
-      label = "Git remote",
-      value = remote,
-    })
-  end
-
-  if commit then
-    table.insert(items, {
-      label = "Commit",
-      value = commit,
-    })
-  end
-
-  vim.ui.select(items, {
-    prompt = "File info",
-    format_item = function(item)
-      return string.format(
-        "%-16s %s",
-        item.label .. ":",
-        item.value
-      )
-    end,
-  }, function(item)
-    if not item then
-      return
-    end
-
-    vim.fn.setreg("+", item.value)
-
-    vim.notify(item.label .. " copied")
-  end)
-end
-
-map("n", { "<leader>fi", "<leader>уд" }, file_info, {
+map("n", "<leader>fi", function()
+  require("kaizen.file_info").show()
+end, {
   desc = "File info",
 })
 
+-- Bookmarks (grapple.nvim)
 
-local function toggle_bookmark()
-  require("lz.n").trigger_load("grapple.nvim")
-  local grapple = require("grapple")
-  local path
-
-  if vim.bo.filetype == "oil" then
-    path = require("oil").get_current_dir()
-  else
-    path = vim.api.nvim_buf_get_name(0)
-  end
-
-  if not path or path == "" then
-    return
-  end
-
-  if grapple.exists({ path = path }) then
-    grapple.untag({ path = path })
-    return
-  end
-
-  vim.ui.input({
-    prompt = "Bookmark name: ",
-  }, function(name)
-    if name == nil then
-      return
-    end
-
-    grapple.tag({
-      path = path,
-      name = name ~= "" and name or nil,
-    })
-  end)
+local function bookmarks()
+  return require("kaizen.bookmarks")
 end
 
-map({ "n", "x" }, { "<leader>bm", "<leader>иь" }, toggle_bookmark, {
-  desc = "Toggle bookmark",
-})
-map({ "n", "x" }, { "<leader>ma", "<leader>ьф" }, toggle_bookmark, {
+map({ "n", "x" }, { "<leader>bm", "<leader>ma" }, function()
+  bookmarks().toggle()
+end, {
   desc = "Toggle bookmark",
 })
 
-local function toggle_bookmarks_panel()
-  require("lz.n").trigger_load("grapple.nvim")
-  require("grapple").toggle_tags()
-end
-
-map({ "n", "x" }, { "<leader>bl", "<leader>иг" }, toggle_bookmarks_panel, {
-  desc = "Bookmarks",
-})
-map({ "n", "x" }, { "<leader>mm", "<leader>ьь" }, toggle_bookmarks_panel, {
+map({ "n", "x" }, { "<leader>bl", "<leader>mm" }, function()
+  bookmarks().toggle_panel()
+end, {
   desc = "Bookmarks",
 })
 
 map("n", "]m", function()
-  require("lz.n").trigger_load("grapple.nvim")
-  require("grapple").cycle_tags({ direction = "next" })
+  bookmarks().cycle("next")
 end, {
   desc = "Next bookmark",
 })
 
 map("n", "[m", function()
-  require("lz.n").trigger_load("grapple.nvim")
-  require("grapple").cycle_tags({ direction = "prev" })
+  bookmarks().cycle("prev")
 end, {
   desc = "Previous bookmark",
 })
 
-map("n", { "<leader>pp", "<leader>кк" }, function()
-  Snacks.picker.projects()
-end, {
-  desc = "Projects",
-})
-
-map("n", { "<leader>of", "<leader>жу" }, function()
+map("n", "<leader>of", function()
   Snacks.explorer()
 end, {
   desc = "Explorer",
@@ -603,7 +303,7 @@ end, {
 --   })
 -- end, { desc = "Scratch note" })
 
-map("n", { "<leader>n", "<leader>о" }, function()
+map("n", "<leader>n", function()
   vim.ui.input({ prompt = "Note name: " }, function(name)
     if not name or name == "" then
       return
@@ -616,18 +316,18 @@ map("n", { "<leader>n", "<leader>о" }, function()
   end)
 end, { desc = "New note" })
 
-map({ "n", "x" }, { "<leader>N", "<leader>О" }, function()
+map({ "n", "x" }, "<leader>N", function()
   Snacks.scratch.select()
 end, { desc = "Scratch notes" })
 
 -- Help
-map("n", { "<leader>hc", "<leader>рс" }, function()
+map("n", "<leader>hc", function()
   Snacks.picker.commands()
 end, {
   desc = "Commands",
 })
 
-map("n", { "<leader>hh", "<leader>рр" }, function()
+map("n", "<leader>hh", function()
   Snacks.picker.help()
 end, {
   desc = "Commands",
