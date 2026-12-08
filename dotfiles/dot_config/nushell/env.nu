@@ -9,6 +9,9 @@ $env.LS_COLORS = "rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;
 $env.PIG_USE_PI_DIRS = "1"
 
 if (sys host | get name) == "Darwin" {
+    if "EMACS_SOCKET_NAME" not-in $env {
+        $env.EMACS_SOCKET_NAME = $"/tmp/emacs(^id -u | str trim)/server"
+    }
     $env.DOTNET_ROOT = "/usr/local/share/dotnet"
     let sdk = ($env.HOME | path join "Library/Android/sdk")
     $env.ANDROID_SDK_ROOT = $sdk
