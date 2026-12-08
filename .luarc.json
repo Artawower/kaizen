@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "workspace.library": [
+    "types"
+  ],
+  "workspace.ignoreDir": [
+    "target",
+    ".arhive",
+    ".jj",
+    ".git",
+    "research_notes",
+    "reports"
+  ],
+  "workspace.checkThirdParty": false,
+  "diagnostics.globals": [
+    "vim"
+  ]
+}

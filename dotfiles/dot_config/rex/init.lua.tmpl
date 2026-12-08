@@ -1,7 +1,6 @@
-{{- $shell := lookPath .terminal.shell -}}
-{{- if not $shell -}}
-{{- fail (printf "Rex requires the configured shell %q on PATH" .terminal.shell) -}}
-{{- end -}}
+-- chezmoi template, kept valid Lua so lua-language-server can check it (types/rex.lua).
+-- Template actions sit in comments or inside plain Lua strings; the next line fails the render when the shell is missing.
+-- {{ $shell := lookPath .terminal.shell }}{{ if not $shell }}{{ fail (printf "Rex requires the configured shell %q on PATH" .terminal.shell) }}{{ end }}
 rex.action{
   name = "session_goto",
   title = "Go to Session by Index",
@@ -14,8 +13,8 @@ rex.action{
   end,
 }
 
-local pane_home = {{ .chezmoi.homeDir | quote }}
-local pane_state_dir = {{ joinPath .chezmoi.homeDir ".local/state/rex" | quote }}
+local pane_home = "{{ .chezmoi.homeDir }}"
+local pane_state_dir = pane_home .. "/.local/state/rex"
 local pane_history_path = pane_state_dir .. "/pane-history.json"
 local pane_terminal = "com.superlogical.terminal"
 local pane_shells = { nu = true, zsh = true, bash = true, fish = true, sh = true, login = true }
@@ -255,7 +254,7 @@ rex.action{
       window_id = window.window_id,
       bounds = { 0.1, 0.1, 0.8, 0.8 },
       focus = true,
-      layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = {{ $shell | quote }}, cwd = cwd } } },
+      layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = "{{ $shell }}", cwd = cwd } } },
     }
     if err then error(err, 0) end
   end,
