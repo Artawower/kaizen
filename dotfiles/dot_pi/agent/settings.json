@@ -4,16 +4,24 @@
   "quietStartup": "header",
   "externalEditor": "emacsclient -nw",
   "enableSkillCommands": true,
+  "enabledModels": [
+    "claude-bridge/*",
+    "openai-codex/*"
+  ],
   "tuiMode": "fullscreen",
   "packages": [
     {
       "source": "npm:@estebanforge/pi-antigravity-bridge",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     "npm:@sherif-fanous/pi-catppuccin",
     {
       "source": "npm:@thesethrose/pi-zai-provider",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     {
       "source": "npm:pi-alibaba-models",
@@ -26,7 +34,9 @@
     "npm:pi-claude-bridge",
     {
       "source": "npm:pi-opencode-bridge",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     "git:github.com/Artawower/pi-servitors",
     {
