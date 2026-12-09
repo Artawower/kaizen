@@ -22,6 +22,12 @@ vim.pack.add({
   },
 }, { load = require("lz.n").load })
 
+-- Rex answers the terminal-version query as "rex", which Snacks does not know, although Rex
+-- supports the kitty graphics protocol (it answers the protocol query with OK).
+if vim.env.TERM_PROGRAM == "rex" then
+  vim.env.SNACKS_KITTY = "1"
+end
+
 local Snacks = require("snacks")
 local map = require("kaizen.keymap").map
 
