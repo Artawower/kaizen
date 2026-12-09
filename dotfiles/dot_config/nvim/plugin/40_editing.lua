@@ -136,6 +136,25 @@ require("mini.surround").setup({
   },
 })
 
+-- Yank ring (yanky.nvim): history of yanks and deletes, like Emacs' kill ring -----
+
+-- Loaded eagerly: it records yanks through TextYankPost, so a lazy load would miss the
+-- ones before first use. The history is kept in ShaDa across restarts.
+vim.pack.add({ "https://github.com/gbprod/yanky.nvim" })
+
+require("yanky").setup()
+
+-- `remap` is needed for <Plug> targets. Visual `p` stays "_dP (20_keymaps.lua).
+map("n", "p", "<Plug>(YankyPutAfter)", { remap = true, desc = "Paste" })
+map("n", "P", "<Plug>(YankyPutBefore)", { remap = true, desc = "Paste before" })
+
+-- Emacs' consult-yank-pop: a picker over the yank history, Enter pastes the entry.
+map({ "n", "x" }, { "<M-y>", "<leader>fy" }, "<cmd>YankyRingHistory<CR>", { desc = "Yank history" })
+
+map("i", "<M-y>", function()
+  require("kaizen.yank").insert_from_history()
+end, { desc = "Yank history" })
+
 -- Formatting (conform.nvim) --------------------------------------------------
 
 vim.pack.add({
