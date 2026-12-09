@@ -8,12 +8,13 @@ vim.pack.add({
         require("grapple").setup({
           scope = "global",
           command = function(path)
+            -- vim.cmd.<name>(arg) escapes arguments itself; fnameescape would add a literal backslash
             if vim.fn.isdirectory(path) == 1 then
-              vim.cmd.Oil(vim.fn.fnameescape(path))
+              vim.cmd.Oil(path)
               return
             end
 
-            vim.cmd.edit(vim.fn.fnameescape(path))
+            vim.cmd.edit(path)
           end,
         })
       end,
@@ -173,6 +174,36 @@ end, {
   desc = "Recent project files",
 })
 
+-- Recent directories (zoxide); Enter opens the directory in Oil
+map("n", "<leader>fz", function()
+  Snacks.picker.zoxide({
+    confirm = function(picker, item)
+      picker:close()
+
+      if item then
+        vim.cmd.Oil(item.file)
+      end
+    end,
+  })
+end, {
+  desc = "Recent directories (zoxide)",
+})
+
+-- Source code of installed plugins, for reading how an API works
+local plugins_dir = vim.fn.stdpath("data") .. "/site/pack/core/opt"
+
+map("n", "<leader>fp", function()
+  Snacks.picker.files({ cwd = plugins_dir })
+end, {
+  desc = "Plugin files",
+})
+
+map("n", "<leader>fP", function()
+  Snacks.picker.grep({ cwd = plugins_dir })
+end, {
+  desc = "Grep plugins",
+})
+
 -- Recent files
 map("n", "<leader>fR", function()
   Snacks.picker.recent()
@@ -319,6 +350,12 @@ end, { desc = "New note" })
 map({ "n", "x" }, "<leader>N", function()
   Snacks.scratch.select()
 end, { desc = "Scratch notes" })
+
+-- Multiline Lua with highlighting and lua_ls; <CR> runs the buffer (or the selection)
+-- and shows the result inline.
+map("n", "<leader>ol", function()
+  Snacks.scratch({ name = "Lua", ft = "lua" })
+end, { desc = "Lua scratch" })
 
 -- Help
 map("n", "<leader>hc", function()

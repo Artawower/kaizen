@@ -269,13 +269,13 @@ require("blink.cmp").setup({
   cmdline = {
     keymap = {
       preset = "inherit",
+      -- No "fallback" here: it would type a literal Tab (shown as ^I) instead of completing.
       ["<Tab>"] = {
         "select_and_accept",
-        "fallback",
+        "show_and_insert_or_accept_single",
       },
       ["<S-Tab>"] = {
         "select_prev",
-        "fallback",
       },
     },
     completion = {
@@ -420,7 +420,7 @@ bento_api.register_action("lock", {
 })
 bento_api.set_default_action("open")
 
--- Developer tools: plugin viewer, compile mode, REPL, database UI --------------
+-- Developer tools: plugin viewer, compile mode, database UI --------------
 
 vim.pack.add({
   {
@@ -444,12 +444,6 @@ vim.pack.add({
         "FirstError",
         "QuickfixErrors",
       },
-    },
-  },
-  {
-    src = "https://github.com/ii14/neorepl.nvim",
-    data = {
-      cmd = "Repl",
     },
   },
 }, { load = require("lz.n").load, confirm = false })

@@ -30,6 +30,23 @@ local servers = {
 
 vim.pack.add({
   {
+    -- Teaches lua_ls about the plugins you `require` (go to definition, completion) and
+    -- about the Neovim runtime, so no `workspace.library` is needed in after/lsp/lua_ls.lua.
+    src = "https://github.com/folke/lazydev.nvim",
+    data = {
+      ft = "lua",
+      after = function()
+        -- A `workspace.library` in a project's .luarc.json overrides what lazydev sends and
+        -- breaks go-to-definition for required plugins, so Rex's types are given here instead.
+        local rex_types = vim.fn.expand("~/projects/pet/kaizen/types")
+
+        require("lazydev").setup({
+          library = vim.uv.fs_stat(rex_types) and { { path = rex_types, words = { "rex" } } } or {},
+        })
+      end,
+    },
+  },
+  {
     src = "https://github.com/folke/trouble.nvim",
     data = {
       cmd = "Trouble",

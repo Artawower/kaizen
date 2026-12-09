@@ -21,7 +21,12 @@ vim.opt.autoread = true
 
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
   group = vim.api.nvim_create_augroup("AutoReloadExternalFiles", { clear = true }),
-  command = "checktime",
+  callback = function()
+    -- :checktime is not allowed in the command-line window (q: / <C-f>): E11
+    if vim.fn.getcmdwintype() == "" then
+      vim.cmd.checktime()
+    end
+  end,
 })
 
 local function autosave()

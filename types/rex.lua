@@ -5,7 +5,8 @@
 -- which raise an error: use `rex.exec` instead.
 --
 -- Used by the Rex config (dotfiles/dot_config/rex/init.lua.tmpl), `rex do` scripts and
--- tests/rex-*.lua. Picked up through `workspace.library` in the repository's .luarc.json.
+-- tests/rex-*.lua. In Neovim lazydev.nvim loads it (plugin/70_lsp.lua); for command-line
+-- runs pass it explicitly: add "workspace.library": ["types"] to a copy of .luarc.json.
 -- Keep in sync with `rex api list` / the docs when Rex adds API.
 
 ----------------------------------------------------------------------------------------
