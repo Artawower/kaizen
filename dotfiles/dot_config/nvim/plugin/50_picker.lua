@@ -212,7 +212,7 @@ end, {
 })
 
 -- Resume
-map("n", "<leader>''", function()
+map("n", "<leader>'", function()
   Snacks.picker.resume()
 end, {
   desc = "Resume latest search",
