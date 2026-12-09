@@ -28,6 +28,16 @@ if vim.env.TERM_PROGRAM == "rex" then
   vim.env.SNACKS_KITTY = "1"
 end
 
+-- Snacks cannot render video (ImageMagick + ffmpeg fail here), so videos open in the system
+-- player. tuios has no kitty graphics support either, so there images open externally too.
+local image_formats = { "png", "jpg", "jpeg", "gif", "bmp", "webp", "tiff", "heic", "avif", "pdf", "icns" }
+local external_extensions = { "mp4", "mov", "avi", "mkv", "webm" }
+local terminal_without_images = vim.env.TERM_PROGRAM == "TUIOS"
+
+if terminal_without_images then
+  vim.list_extend(external_extensions, image_formats)
+end
+
 local Snacks = require("snacks")
 local map = require("kaizen.keymap").map
 
@@ -114,9 +124,12 @@ Snacks.setup({
     },
   },
   image = {
-    enabled = true,
+    enabled = not terminal_without_images,
+    formats = image_formats,
   },
 })
+
+require("kaizen.external_open").setup(external_extensions)
 
 -- Find
 
