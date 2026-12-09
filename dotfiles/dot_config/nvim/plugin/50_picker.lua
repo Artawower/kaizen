@@ -208,6 +208,12 @@ end, {
   desc = "Recent directories (zoxide)",
 })
 
+map("n", "<leader>fZ", function()
+  require("kaizen.zoxide").add_current_dir()
+end, {
+  desc = "Add directory to zoxide",
+})
+
 -- Source code of installed plugins, for reading how an API works
 local plugins_dir = vim.fn.stdpath("data") .. "/site/pack/core/opt"
 
