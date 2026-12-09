@@ -25,6 +25,7 @@ local servers = {
   "csharp_ls",
   "marksman",
   "codebook",
+  "taplo"
   -- "copilot", -- temporarily disabled (ghost-text conflicts with Minuet)
 }
 

@@ -73,9 +73,7 @@ def start-cava-panel [] {
 }
 
 export def main [] {
-    let state_file = (
-        $env.TMPDIR | path join "rift-recording-state"
-    )
+    let state_file = "/tmp/rift-recording-state"
 
     let recording = ($state_file | path exists)
 
