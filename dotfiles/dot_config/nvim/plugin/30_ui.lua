@@ -12,7 +12,7 @@ require('vim._core.ui2').enable({
     },
     timeout = 4000,
     pager = {
-      height = 1,
+      height = 3,
     },
   },
 })

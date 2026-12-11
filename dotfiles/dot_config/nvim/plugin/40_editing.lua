@@ -368,6 +368,12 @@ map("n", "<leader>.", "<cmd>Oil<CR>", {
   desc = "Open parent directory",
 })
 
+map("n", "<leader>op", function()
+
+end, {
+  desc = "Open Tree"
+})
+
 map("n", "<leader>>", function()
   local win = require("kaizen.window").right_split()
   vim.api.nvim_set_current_win(win)
@@ -440,39 +446,3 @@ bento_api.register_action("lock", {
 bento_api.set_default_action("open")
 
 -- Developer tools: plugin viewer, compile mode, database UI --------------
-
-vim.pack.add({
-  {
-    src = "https://github.com/adriankarlen/plugin-view.nvim",
-    data = {
-      cmd = { "PluginView", "PluginViewOpen" },
-      after = function()
-        require("plugin-view").setup()
-      end,
-    },
-  },
-  {
-    src = "https://github.com/ej-shafran/compile-mode.nvim",
-    data = {
-      cmd = {
-        "Compile",
-        "Recompile",
-        "NextError",
-        "PrevError",
-        "CurrentError",
-        "FirstError",
-        "QuickfixErrors",
-      },
-    },
-  },
-}, { load = require("lz.n").load, confirm = false })
-
-map("n", "<leader>op", function()
-  require("lz.n").trigger_load("plugin-view.nvim")
-  require("plugin-view").open()
-end, {
-  desc = "Open plugin viewer",
-})
-
-vim.pack.add({ "https://github.com/yelog/lazydb.nvim.git" })
-require("lazydb").setup({ executable = "lazydb" })
