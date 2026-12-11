@@ -1,6 +1,7 @@
 use scripts/project.nu *
 use scripts/sr.nu *
 use scripts/video_recording.nu *
+use scripts/ytd.nu *
 
 
 $env.config = ($env.config | merge {
