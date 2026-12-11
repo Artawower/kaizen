@@ -65,6 +65,7 @@ On macOS the TUIOS layer is `Caps+Cmd` (`Cmd+Alt+Shift`); on Linux it is `Ctrl+A
 | ------ | ---- |
 | Focus pane left / down / up / right | `Caps+Cmd+h/j/k/l` |
 | Previous / next tab (TUIOS workspace) | `Cmd+Shift+h/l` |
+| Jump picker: panes of every session by letter, most recent first | `Caps+Cmd+n` |
 | Select tab by index | `Caps+Cmd+1..9` or `prefix 1..9` |
 | Previous / next session | `Cmd+Shift+k/j` |
 | Select session by index | `Ctrl+1..9` |
@@ -82,7 +83,7 @@ On macOS the TUIOS layer is `Caps+Cmd` (`Cmd+Alt+Shift`); on Linux it is `Ctrl+A
 | Open the agents view | `prefix i` |
 | Reload config | `prefix Shift+r` |
 | Detach without stopping panes | `prefix q` |
-| Equalize splits | `prefix Shift+e` |
+| Equalize splits | `prefix =` |
 | Arrange a tiled grid | `prefix Alt+5` |
 | Resize left / down / up / right by five cells | `prefix Alt+h/j/k/l` |
 | Open resize/layout menu | `prefix r`, then `h/j/k/l` |

@@ -174,7 +174,7 @@ terminal_focus_down = ["{{ $layer }}+j", "{{ $layer }}+н"]
 terminal_focus_left = ["{{ $layer }}+h", "{{ $layer }}+р"]
 terminal_focus_right = ["{{ $layer }}+l", "{{ $layer }}+г"]
 terminal_focus_up = ["{{ $layer }}+k", "{{ $layer }}+т"]
-terminal_next_window = ["opt+tab", "{{ $layer }}+n", "{{ $layer }}+о"]
+terminal_next_window = ["opt+tab"]
 terminal_paste_host = ["ctrl+shift+v", "super+v", "shift+super+v", "middle", "ctrl+shift+м", "super+м", "shift+super+м"]
 terminal_prev_window = ["opt+shift+tab", "{{ $layer }}+p", "{{ $layer }}+к"]
 
@@ -191,7 +191,7 @@ prefix_close_window = ["x", "ч"]
 prefix_command_palette = ["P", "К"]
 prefix_debug = ["D", "П"]
 prefix_detach = ["q", "й"]
-prefix_equalize_splits = ["=", "E", "Л"]
+prefix_equalize_splits = ["="]
 prefix_explore = ["e", "л"]
 prefix_file_search = []
 prefix_fullscreen = ["f", "у"]
@@ -389,3 +389,20 @@ key = "prefix+opt+5"
 type = "shell"
 command = 'tuios run-command ArrangePanes tiled -s "$TUIOS_SESSION"'
 description = "Arrange panes in a tiled grid"
+
+[[keybindings.command]]
+name = "jump"
+key = "{{ $layer }}+n"
+type = "shell"
+command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- nu -n ~/.config/tuios/jump.nu'
+description = "Jump to a workspace or pane by letter"
+
+[[keybindings.command]]
+name = "jump-ru"
+key = "{{ $layer }}+о"
+type = "shell"
+command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- nu -n ~/.config/tuios/jump.nu'
+description = "Jump to a workspace or pane by letter"
+
+[hooks]
+after-focus-change = ['mkdir -p ~/.local/state && printf "%s\n" "$TUIOS_WINDOW_ID" >> ~/.local/state/tuios-jump.mru']

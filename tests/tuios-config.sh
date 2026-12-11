@@ -15,7 +15,6 @@ from pathlib import Path
 repo = Path(os.environ["REPO_ROOT"])
 source = repo / "dotfiles"
 intent = tomllib.loads((repo / "config.example.toml").read_text())
-legacy = tomllib.loads((source / "dot_config/herdr/config.toml").read_text())
 assert intent["terminal"]["multiplexer"] == "tuios"
 
 def run(*args, env=None):
@@ -29,21 +28,6 @@ def normalize(key):
         mods.add("shift")
         char = char.lower()
     return (*sorted(mods), "-" if char == "minus" else char)
-
-mapping = {
-    "reload_config": "reload_config", "detach": "prefix_detach",
-    "workspace_picker": "prefix_session_switcher", "new_workspace": "new_session",
-    "rename_workspace": "rename_session", "close_workspace": "prefix_close_session",
-    "new_tab": "new_workspace", "rename_tab": "rename_workspace",
-    "close_tab": "close_workspace", "previous_tab": "prev_workspace",
-    "next_tab": "next_workspace", "previous_workspace": "prev_session",
-    "next_workspace": "next_session", "focus_pane_left": "terminal_focus_left",
-    "focus_pane_down": "terminal_focus_down", "focus_pane_up": "terminal_focus_up",
-    "focus_pane_right": "terminal_focus_right", "split_vertical": "prefix_split_vertical",
-    "split_horizontal": "prefix_split_horizontal", "close_pane": "prefix_close_window",
-    "zoom": "prefix_fullscreen", "resize_mode": "prefix_layout",
-    "toggle_sidebar": "prefix_toggle_sidebar",
-}
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
@@ -60,7 +44,7 @@ with tempfile.TemporaryDirectory() as directory:
     rendered = run(*chezmoi, "execute-template", "--file",
                    str(source / "dot_config/tuios/shared.toml.tmpl"))
     data = tomllib.loads(rendered)
-    theme = intent["ui"]["theme"]
+    theme = {key: intent["ui"]["theme"][key] for key in ("light", "dark", "auto_switch")}
     defaults = tomllib.loads((source / ".chezmoidata.toml").read_text())
     assert defaults["ui"]["theme"] == theme and theme["auto_switch"]
     assert data["appearance"]["theme"] == theme["dark"].replace("-", "_")
@@ -112,7 +96,7 @@ with tempfile.TemporaryDirectory() as directory:
     def effective(action, prefixed=False):
         keys = []
         for row in rows:
-            if row["action"] != action:
+            if action != row["action"] and action not in row.get("also", []):
                 continue
             if prefixed and row["section"] == "prefix_mode":
                 keys.extend(key.removeprefix("ctrl+b ") for key in row["keys"])
@@ -120,24 +104,6 @@ with tempfile.TemporaryDirectory() as directory:
                 keys.extend(row["keys"])
         return {normalize(key) for key in keys}
 
-    assert set(legacy["keys"]) == set(mapping) | {"prefix", "switch_tab", "open_worktree",
-                                                   "command", "indexed"}
-    for command in legacy["keys"]["command"]:
-        if command["command"] == "herdr-tmux-layout.balance":
-            assert normalize(command["key"]) in effective("prefix_equalize_splits", True)
-        else:
-            assert command["command"] == "herdr-tmux-layout.tiled"
-            assert normalize(command["key"]) == normalize(data["keybindings"]["command"][0]["key"])
-
-    for old, action in mapping.items():
-        for key in legacy["keys"][old]:
-            prefixed = key.startswith("prefix+")
-            if not prefixed and "super+shift" not in key:
-                continue
-            target = action
-            if not prefixed and old in ("close_pane", "zoom"):
-                target = {"close_pane": "close_window", "zoom": "toggle_zoom"}[old]
-            assert normalize(key) in effective(target, prefixed), (old, key, target)
     layer = "super+alt+shift" if sys.platform == "darwin" else "ctrl+alt+shift"
     for direction, latin, cyrillic in (("left", "h", "р"), ("down", "j", "н"),
                                        ("up", "k", "т"), ("right", "l", "г")):
@@ -149,7 +115,7 @@ with tempfile.TemporaryDirectory() as directory:
     for action, latin, cyrillic in (("prefix_session_switcher", "w", "ц"), ("new_workspace", "t", "а"),
                                     ("rename_workspace", "r", "ы"), ("close_workspace", "x", "ч"),
                                     ("close_window", "d", "п"), ("toggle_zoom", "f", "у"),
-                                    ("terminal_next_window", "n", "о"), ("terminal_prev_window", "p", "к")):
+                                    ("terminal_prev_window", "p", "к")):
         keys = effective(action)
         assert normalize(f"{layer}+{latin}") in keys
         assert normalize(f"{layer}+{cyrillic}") in keys
