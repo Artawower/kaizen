@@ -11,6 +11,10 @@ $env.config = ($env.config | merge {
     render_right_prompt_on_last_line: true
 })
 
+$env.config.keybindings ++= (["char_;" "char_ж"] | each {|keycode|
+    {name: $"open_editor_($keycode)", modifier: control, keycode: $keycode, mode: [emacs vi_normal vi_insert], event: {send: openeditor}}
+})
+
 source $"($nu.cache-dir)/carapace.nu"
 let external_completer = $env.config.completions.external.completer
 $env.config.completions.external.completer = {|place|

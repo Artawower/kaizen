@@ -131,3 +131,19 @@ map("n", "<leader>rf", roam_find, {
 map("n", "<leader>ri", roam_insert, {
   desc = "Insert roam node",
 })
+
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "org",
+  callback = function(args)
+    vim.schedule(function()
+      if not vim.api.nvim_buf_is_valid(args.buf) then
+        return
+      end
+      vim.bo[args.buf].indentexpr = ""
+      vim.bo[args.buf].autoindent = false
+      vim.bo[args.buf].smartindent = false
+      vim.bo[args.buf].cindent = false
+    end)
+  end,
+})

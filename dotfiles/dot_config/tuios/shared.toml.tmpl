@@ -14,6 +14,7 @@ open_default_window = true
 start_in_terminal_mode = true
 
 [appearance]
+motion = "none"
 preferred_shell = {{ $shell | quote }}
 theme = {{ .ui.theme.dark | replace "-" "_" | quote }}
 theme_light = {{ if .ui.theme.auto_switch }}{{ .ui.theme.light | replace "-" "_" | quote }}{{ else }}""{{ end }}
