@@ -64,12 +64,18 @@
     "npm:billion-context",
     "npm:@observal/pi-insights",
     "npm:pi-provider-fallback",
-    "npm:@singh-gur/pi-usage",
+    {
+      "source": "npm:@singh-gur/pi-usage",
+      "extensions": [
+        "-index.ts"
+      ]
+    },
     "npm:pi-context-view",
     "npm:pi-trace-extension",
     "npm:pi-open-agents",
     "npm:@soleone/pi-tasks",
-    "npm:pi-md-export"
+    "npm:pi-md-export",
+    "git:github.com/MasuRii/pi-tool-display"
   ],
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.1-sol",
