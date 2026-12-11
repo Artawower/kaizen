@@ -1,102 +1,103 @@
 {
-  "actions": [
+  "actions" : [
     {
-      "key": "t",
-      "type": "application",
-      "value": "/Applications/Ghostty.app"
+      "key" : "t",
+      "type" : "application",
+      "value" : "/Applications/Ghostty.app"
     },
     {
-      "key": "w",
-      "type": "application",
-      "value": "/Applications/Zen.app"
+      "key" : "w",
+      "type" : "application",
+      "value" : "/Applications/Zen.app"
     },
     {
-      "key": "e",
-      "type": "application",
-      "value": "/Applications/Mail.app"
+      "key" : "e",
+      "type" : "application",
+      "value" : "/Applications/Mail.app"
     },
     {
-      "key": "s",
-      "type": "application",
-      "value": "/Applications/Telegram.app"
+      "key" : "s",
+      "type" : "application",
+      "value" : "/Applications/Telegram.app"
     },
     {
-      "key": "m",
-      "type": "application",
-      "value": "/Applications/Spotube.app"
+      "key" : "m",
+      "type" : "application",
+      "value" : "/Applications/Spotube.app"
     },
     {
-      "actions": [],
-      "key": "",
-      "type": "group"
-    },
-    {
-      "actions": [
+      "actions" : [
         {
-          "key": "e",
-          "type": "url",
-          "value": "raycast://extensions/raycast/emoji-symbols/search-emoji-symbols"
-        },
-        {
-          "key": "p",
-          "type": "url",
-          "value": "raycast://confetti"
-        },
-        {
-          "key": "c",
-          "type": "url",
-          "value": "raycast://extensions/raycast/system/open-camera"
+          "key" : "k",
+          "type" : "application",
+          "value" : "/Applications/Karabiner-Elements.app"
         }
       ],
-      "key": "-",
-      "type": "group"
+      "key" : ",",
+      "type" : "group"
     },
     {
-      "key": "f",
-      "label": "Summon skwir",
-      "type": "command",
-      "value": "/bin/bash ~/.config/rift/scripts/summon-skwir.sh"
+      "actions" : [
+        {
+          "key" : "e",
+          "type" : "url",
+          "value" : "raycast://extensions/raycast/emoji-symbols/search-emoji-symbols"
+        },
+        {
+          "key" : "p",
+          "type" : "url",
+          "value" : "raycast://confetti"
+        },
+        {
+          "key" : "c",
+          "type" : "url",
+          "value" : "raycast://extensions/raycast/system/open-camera"
+        }
+      ],
+      "key" : "-",
+      "type" : "group"
     },
     {
-      "key": "p",
-      "type": "application",
-      "value": "/Applications/TickTick.app"
+      "key" : "f",
+      "label" : "Summon skwir",
+      "type" : "command",
+      "value" : "/bin/bash ~/.config/rift/scripts/summon-skwir.sh"
     },
     {
-      "key": "c",
-      "type": "application",
-      "value": "/Applications/Pearcleaner.app"
+      "key" : "p",
+      "type" : "application",
+      "value" : "/Applications/TickTick.app"
     },
     {
-      "key": ",",
-      "type": "application",
-      "value": "/Applications/Leader Key.app"
+      "key" : "c",
+      "type" : "application",
+      "value" : "/Applications/Pearcleaner.app"
     },
     {
-      "key": "d",
-      "type": "application",
-      "value": "/Applications/RustCord.app"
+      "key" : "d",
+      "type" : "application",
+      "value" : "/Applications/RustCord.app"
     },
     {
-      "key": "a",
-      "type": "application",
-      "value": "/Applications/Anki.app"
+      "key" : "a",
+      "type" : "application",
+      "value" : "/Applications/Anki.app"
     },
     {
-      "key": "r",
-      "type": "application",
-      "value": "/Applications/Audacity.app"
+      "key" : "r",
+      "type" : "application",
+      "value" : "/Applications/Audacity.app"
     },
     {
-      "key": "o",
-      "type": "application",
-      "value": "/Applications/OBS.app"
+      "key" : "o",
+      "type" : "application",
+      "value" : "/Applications/OBS.app"
     },
     {
-      "key": "v",
-      "type": "application",
-      "value": "/Applications/FilmCraft.app"
+      "key" : "v",
+      "type" : "application",
+      "value" : "/Applications/FilmCraft.app"
     }
   ],
-  "type": "group"
+  "type" : "group"
 }
