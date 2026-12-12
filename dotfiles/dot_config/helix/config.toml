@@ -1,0 +1,83 @@
+theme = "my_light"
+
+[editor]
+line-number = "relative"
+clipboard-provider = "termcode"
+
+[editor.cursor-shape]
+insert = "bar"
+select = "underline"
+
+[editor.lsp]
+display-inlay-hints = true
+
+[editor.soft-wrap]
+enable = true
+
+[keys.normal]
+"0" = "goto_line_start"
+"$" = "goto_line_end"
+"A-[" = "goto_previous_buffer"
+"A-х" = "goto_previous_buffer"
+"A-]" = "goto_next_buffer"
+"A-ъ" = "goto_next_buffer"
+"C-j" = "goto_next_diag"
+"C-н" = "goto_next_diag"
+"C-k" = "goto_prev_diag"
+"C-т" = "goto_prev_diag"
+"C-A-h" = "jump_view_left"
+"C-A-р" = "jump_view_left"
+"C-A-left" = "jump_view_left"
+"C-A-j" = "jump_view_down"
+"C-A-н" = "jump_view_down"
+"C-A-down" = "jump_view_down"
+"C-A-k" = "jump_view_up"
+"C-A-т" = "jump_view_up"
+"C-A-up" = "jump_view_up"
+"C-A-l" = "jump_view_right"
+"C-A-г" = "jump_view_right"
+"C-A-right" = "jump_view_right"
+"C-A-H" = "swap_view_left"
+"C-A-Р" = "swap_view_left"
+"C-A-S-left" = "swap_view_left"
+"C-A-J" = "swap_view_down"
+"C-A-Н" = "swap_view_down"
+"C-A-S-down" = "swap_view_down"
+"C-A-K" = "swap_view_up"
+"C-A-Т" = "swap_view_up"
+"C-A-S-up" = "swap_view_up"
+"C-A-L" = "swap_view_right"
+"C-A-Г" = "swap_view_right"
+"C-A-S-right" = "swap_view_right"
+"р" = "move_char_left"
+"н" = "move_line_down"
+"т" = "move_line_up"
+"г" = "move_char_right"
+"д" = "insert_mode"
+"о" = "search_next"
+"О" = "search_prev"
+
+[keys.normal.space]
+b = { b = "buffer_picker", "и" = "buffer_picker", "[" = "goto_previous_buffer", "х" = "goto_previous_buffer", "]" = "goto_next_buffer", "ъ" = "goto_next_buffer" }
+"и" = { b = "buffer_picker", "и" = "buffer_picker", "[" = "goto_previous_buffer", "х" = "goto_previous_buffer", "]" = "goto_next_buffer", "ъ" = "goto_next_buffer" }
+f = { f = "file_picker", "у" = "file_picker" }
+"у" = { f = "file_picker", "у" = "file_picker" }
+"л" = "file_explorer"
+l = { a = "code_action", "ф" = "code_action", d = "diagnostics_picker", "п" = "diagnostics_picker", f = "format_selections", "у" = "format_selections", h = "hover", "р" = "hover", r = "rename_symbol", "ы" = "rename_symbol", s = "symbol_picker", "в" = "symbol_picker" }
+"г" = { a = "code_action", "ф" = "code_action", d = "diagnostics_picker", "п" = "diagnostics_picker", f = "format_selections", "у" = "format_selections", h = "hover", "р" = "hover", r = "rename_symbol", "ы" = "rename_symbol", s = "symbol_picker", "в" = "symbol_picker" }
+"[" = "goto_previous_buffer"
+"х" = "goto_previous_buffer"
+"]" = "goto_next_buffer"
+"ъ" = "goto_next_buffer"
+w = { h = "hsplit", "р" = "hsplit", v = "vsplit", "м" = "vsplit", q = "wclose", "й" = "wclose", r = "rotate_view", "ы" = "rotate_view" }
+"ц" = { h = "hsplit", "р" = "hsplit", v = "vsplit", "м" = "vsplit", q = "wclose", "й" = "wclose", r = "rotate_view", "ы" = "rotate_view" }
+
+[keys.select]
+"0" = "goto_line_start"
+"$" = "goto_line_end"
+"р" = "extend_char_left"
+"н" = "extend_line_down"
+"т" = "extend_line_up"
+"г" = "extend_char_right"
+"о" = "extend_search_next"
+"О" = "extend_search_prev"

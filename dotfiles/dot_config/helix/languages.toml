@@ -100,7 +100,7 @@ roots = [
 ]
 language-servers = [
   "ty",
-  { name = "ruff", only-features = ["diagnostics", "pull-diagnostics", "code-action", "format"] },
+  { name = "ruff", only-features = ["diagnostics", "code-action", "format"] },
   { name = "copilot", only-features = ["completion"] },
   { name = "codebook", only-features = ["diagnostics", "code-action"] },
 ]

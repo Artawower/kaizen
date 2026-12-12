@@ -274,8 +274,9 @@ needed; no custom LaunchAgent or feature selector is required. Keep only
 one WM profile loaded to avoid conflicting hotkeys.
 
 The =wayland= section supplies shared Wayland desktop utilities.
-=helix= installs official Helix and =helix-steel= builds the
-fork. Both can be installed; the selected executable still depends on PATH.
+=helix= installs official Helix (from Homebrew on macOS). The Steel fork and
+its Scheme configuration are archived under =.arhive/helix-steel/=. If an
+old Steel build is still installed, see the [[file:dotfiles/dot_config/helix/README.md][Helix migration notes]].
 
 For existing configs, remove =[features]=, =[tiling].variant=, and
 =[helix].variant=. Kaizen rejects old selectors instead of silently ignoring

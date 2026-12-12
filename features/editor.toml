@@ -20,6 +20,7 @@ dnf = ["nvim"]
 
 [helix-steel]
 description = "Helix Steel editor built from the plugin-enabled fork"
+archive = true
 dotfiles = ["dotfiles/dot_config/helix", "dotfiles/dot_config/scripts/executable_helix-theme-switcher"]
 packages = ["git", "marksman"]
 tools = {rust = "latest", "cargo:schemat" = "latest"}

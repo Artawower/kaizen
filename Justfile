@@ -9,7 +9,6 @@ test:
     bash tests/skills.sh
     bash tests/ai-config.sh
     bash tests/terminal-post-install.sh
-    bash tests/helix-steel-post-install.sh
     bash tests/flow-config.sh
     bash tests/mangowm-post-install.sh
     bash tests/noctalia-config.sh

@@ -38,8 +38,8 @@ The section, dependencies, and hook path stay in the category catalog. Move owne
 managing them; the archive flag alone does not hide files from chezmoi.
 Global package and mise upgrades still affect previously installed tools.
 Installation does not select a running WM or activate its service. Multiple
-WM packages and both Helix implementations can coexist; runtime selection is
-separate from installation. WM-specific skhd profiles live inside their WM's
+WM packages can coexist; runtime selection is separate from installation.
+WM-specific skhd profiles live inside their WM's
 config directory; one shared `skhd/skhdrc` selects a profile through native
 `.load`. The standard skhd service needs no custom arguments. Archive must
 resolve references to the selected profile before moving it; unarchive does
