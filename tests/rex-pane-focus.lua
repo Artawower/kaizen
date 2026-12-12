@@ -37,5 +37,11 @@ for _, key in ipairs({ "cmd+alt+shift+.", "cmd+alt+shift+[Period]" }) do
   end
 end
 
+for _, key in ipairs({ "ctrl+b>h", "ctrl+[KeyB]>[KeyH]" }) do
+  local binding = assert(bindings[key], "missing shortcut: " .. key)
+  assert(binding.action == "pane.split" and binding.args.direction == "down")
+end
+assert(not bindings["ctrl+b>-"])
+
 assert(type(bindings["cmd+."]) == "table" and type(bindings["cmd+."].action) == "function")
 print("Rex pane-focus shortcuts: Latin/Russian aliases, wrapping, zoom and plain Cmd+. preserved")

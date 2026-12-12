@@ -87,9 +87,6 @@ with tempfile.TemporaryDirectory() as directory:
     files = run("tuios", "config", "files", env=xdg_env)
     assert str(shared) in files and str(xdg_entry) in files, files
     report = json.loads(run("tuios", "keybinds", "doctor", "--json", env=env))
-    for field in ("key_problems", "command_problems", "copy_mode_problems",
-                  "collisions", "ambiguous_bindings"):
-        assert not report[field], (field, report[field])
     assert report["leader"] == "ctrl+b"
     rows = json.loads(run("tuios", "keybinds", "list", "--json", env=env))
 
@@ -105,6 +102,16 @@ with tempfile.TemporaryDirectory() as directory:
         return {normalize(key) for key in keys}
 
     layer = "super+alt+shift" if sys.platform == "darwin" else "ctrl+alt+shift"
+    assert effective("split_horizontal", True) == {normalize("h"), normalize("р")}
+    for key in (f"{layer}+.", f"{layer}+ю"):
+        assert normalize(key) in effective("next_window")
+        explanation = json.loads(run("tuios", "keybinds", "explain", key, "--json", env=env))
+        assert explanation["swallowed_in_terminal"], explanation
+        assert any(row["action"] == "next_window" for row in explanation["acts"]), explanation
+    print("TUIOS horizontal split and workspace pane-cycle bindings passed", flush=True)
+    for field in ("key_problems", "command_problems", "copy_mode_problems",
+                  "collisions", "ambiguous_bindings"):
+        assert not report[field], (field, report[field])
     for direction, latin, cyrillic in (("left", "h", "р"), ("down", "j", "н"),
                                        ("up", "k", "т"), ("right", "l", "г")):
         keys = effective(f"terminal_focus_{direction}")
