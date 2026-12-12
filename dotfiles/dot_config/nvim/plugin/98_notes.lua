@@ -147,3 +147,47 @@ vim.api.nvim_create_autocmd("FileType", {
     end)
   end,
 })
+
+
+-- Test obsidian
+vim.pack.add({
+  "https://github.com/nvim-lua/plenary.nvim",
+  {
+    src = "https://github.com/obsidian-nvim/obsidian.nvim",
+    version = vim.version.range("*"),
+    data = {
+      ft = { "markdown" },
+      cmd = {
+        "Obsidian",
+        "ObsidianOpen",
+        "ObsidianNew",
+        "ObsidianQuickSwitch",
+        "ObsidianFollowLink",
+        "ObsidianBacklinks",
+        "ObsidianToday",
+        "ObsidianYesterday",
+        "ObsidianTomorrow",
+        "ObsidianSearch",
+      },
+      event = {
+        {
+          event = { "BufReadPre", "BufNewFile" },
+          pattern = { vim.fn.expand("~") .. "/Documents/Obsidian Vault/*.md" },
+        },
+      },
+      after = function()
+        require("obsidian").setup({
+          workspaces = {
+            {
+              name = "personal",
+              path = "/Users/darkawower/Documents/Obsidian Vault",
+            },
+          },
+          picker = {
+            name = "snacks.picker",
+          },
+        })
+      end,
+    },
+  },
+}, { load = require("lz.n").load })

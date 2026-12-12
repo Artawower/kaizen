@@ -5195,6 +5195,11 @@ Automatically creates parent directories if needed."
   (org-modern-timestamp nil)
   (org-modern-block-name nil)
   (org-modern-table nil)
+  (org-modern-priority-faces
+   `((?A :inherit error :weight bold)
+     (?B :inherit warning :weight bold)
+     (?C :inherit success)
+     (?D :inherit font-lock-comment-face)))
 
   ;; (org-modern-priority
   ;;  '((?A . "󰈸")
