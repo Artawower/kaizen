@@ -4898,16 +4898,17 @@ Automatically creates parent directories if needed."
       (org-babel-shell-initialize)
       (defalias 'org-babel-sh-initiate-session orig-sh-init)))
 
+  (defun my/org-capture-repeating-timestamp (repeater)
+    (with-temp-buffer
+      (org-timestamp nil)
+      (backward-char)
+      (insert " " repeater)
+      (buffer-string)))
+
   (setq org-capture-templates
         `(("t" "Task → Inbox" entry
            (file ,(expand-file-name "inbox.org" my/agenda-dir))
            "* TODO %? :inbox:\nSCHEDULED: %^{When}t\n%U\n"
-           :empty-lines 1
-           :prepend t)
-
-          ("w" "Work → Next actions" entry
-           (file+headline ,(expand-file-name "work.org" my/agenda-dir) "Next actions")
-           "* TODO %? :work:\n%U\n"
            :empty-lines 1
            :prepend t)
 
@@ -4927,13 +4928,13 @@ Automatically creates parent directories if needed."
 
           ("ld" "Live → Daily habit" entry
            (file+headline ,(expand-file-name "live.org" my/agenda-dir) "Next actions")
-           "* TODO %? :live:\nSCHEDULED: %^{When}t +1d\n%U\n"
+           "* TODO %? :live:\nSCHEDULED: %(my/org-capture-repeating-timestamp \"+1d\")\n:PROPERTIES:\n:STYLE: habit\n:END:\n%U\n"
            :empty-lines 1
            :prepend t)
 
           ("lw" "Live → Weekly habit" entry
            (file+headline ,(expand-file-name "live.org" my/agenda-dir) "Next actions")
-           "* TODO %? :live:\nSCHEDULED: %^{When}t ++1w\n%U\n"
+           "* TODO %? :live:\nSCHEDULED: %(my/org-capture-repeating-timestamp \"++1w\")\n:PROPERTIES:\n:STYLE: habit\n:END:\n%U\n"
            :empty-lines 1
            :prepend t)
 
@@ -4952,13 +4953,13 @@ Automatically creates parent directories if needed."
           ("o" "Orgnote")
 
           ("on" "Orgnote → Next actions" entry
-           (file+headline ,(expand-file-name "orgnote.org" my/agenda-dir) "Next actions")
+           (file+headline ,(expand-file-name "projects/orgnote.org" my/agenda-dir) "Next")
            "* TODO %? \n%U\n"
            :empty-lines 1
            :prepend t)
 
           ("oi" "Orgnote → Inbox" entry
-           (file+headline ,(expand-file-name "orgnote.org" my/agenda-dir) "Inbox")
+           (file+headline ,(expand-file-name "projects/orgnote.org" my/agenda-dir) "Inbox")
            "* TODO %? :inbox:\n%U\n"
            :empty-lines 1
            :prepend t)))
@@ -5024,7 +5025,8 @@ Automatically creates parent directories if needed."
   (advice-add 'org-store-log-note :after 'my/save-org-file-buffers)
 
   (my/patch-org-agenda-capture-template)
-  (setq org-agenda-files (list my/agenda-dir)))
+  (setq org-agenda-files
+        (list my/agenda-dir (expand-file-name "projects/" my/agenda-dir))))
 
 #+END_SRC
 
@@ -5044,6 +5046,21 @@ Automatically creates parent directories if needed."
   (interactive)
   (let ((default-directory my/agenda-dir))
     (call-interactively 'find-file)))
+#+END_SRC
+
+** Org pomodoro :productivity:
+#+BEGIN_SRC emacs-lisp :results silent
+(use-package org-pomodoro
+  :ensure t
+  :commands (org-pomodoro)
+  :config
+  (setq org-pomodoro-play-sounds t
+        org-pomodoro-ticking-sound-p t
+        org-pomodoro-keep-killed-pomodoro-time t
+        org-pomodoro-ticking-frequency 1
+        org-pomodoro-ticking-sound-states '(:pomodoro)
+        org-pomodoro-audio-player "afplay"
+        org-pomodoro-ticking-sound-args "-v 0.5"))
 #+END_SRC
 
 ** Org superagenda
@@ -5068,27 +5085,26 @@ Automatically creates parent directories if needed."
                    :tag "next"
                    :not (:todo "DONE"))
             :order 1)
-
-          ( :name "  Next pet"
-            :and ( :category ("pet" "env" "ticktick" "inbox" "gearpick" "orgnote")
-                   :tag ("next" "env" "orgnote" "gearpick")
+          
+          ( :name "  Habit"
+            :and ( :habit t
                    :not (:todo "DONE"))
             :order 2)
-
-          ( :name "  Live"
+          
+                    ( :name "  Live"
             :and ( :tag "live"
                    :not (:todo "DONE")
                    :not (:category "habit"))
             :order 3)
 
-          ( :name "  Habit"
-            :and ( :habit t
+          ( :name "󱗖 Inbox"
+            :and ( :tag "inbox"
                    :not (:todo "DONE"))
             :order 4)
-
-          ( :name "󱗖 Inbox"
-            :and ( :category "Inbox"
-                   :tag "inbox"
+          
+          ( :name "  Next pet"
+            :and ( :category ("pet" "env" "ticktick" "inbox" "gearpick" "orgnote" "kaizen")
+                   :tag ("next" "env" "orgnote" "gearpick")
                    :not (:todo "DONE"))
             :order 5)
 
@@ -5104,9 +5120,9 @@ Automatically creates parent directories if needed."
   :defer t
   :custom
   (org-habit-graph-column 50)
-  (org-habit-preceding-days 14)
-  (org-habit-following-days 3)
   (org-habit-show-all-today t)
+  (org-habit-preceding-days 21)
+  (org-habit-following-days 0)
   :config
   (add-to-list 'org-modules 'org-habit))
 #+END_SRC
