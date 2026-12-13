@@ -654,6 +654,12 @@ A selection that is not a match of the active search starts a new search."
   (define-key global-map (kbd "C-d") #'golden-ratio-scroll-screen-up)
   (define-key global-map (kbd "C-u") #'golden-ratio-scroll-screen-down))
 
+(with-eval-after-load 'org-pomodoro
+  (helixel-define-key 'normal (kbd "SPC a p") #'org-pomodoro)
+  (helixel-define-key 'normal (kbd "SPC a P") #'my/org-pomodoro-finish-and-done)
+  (helixel-define-key 'normal (kbd "SPC a s") #'my/org-pomodoro-status))
+
+
 (with-eval-after-load 'husky
   (helixel-define-key 'normal (kbd "g d") #'husky-lsp-find-definition)
   (helixel-define-key 'normal (kbd "g D") #'husky-buffers-side-husky-actions-find-definition)
