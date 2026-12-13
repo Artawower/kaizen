@@ -662,6 +662,9 @@ A selection that is not a match of the active search starts a new search."
 (with-eval-after-load 'consult-org
   (helixel-define-key 'normal (kbd "SPC a l") #'consult-org-agenda))
 
+(with-eval-after-load 'orgtick
+  (helixel-define-key 'normal (kbd "SPC a w") #'orgtick-increase-or-create)
+  (helixel-define-key 'normal (kbd "SPC a W") #'orgtick-find))
 
 
 (with-eval-after-load 'consult-zoxide
