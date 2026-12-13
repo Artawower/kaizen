@@ -36,7 +36,7 @@ assert all(entry.startswith(('npm:', 'git:')) for entry in packages)
 assert packages.count('git:github.com/Artawower/pi-servitors') == 1
 assert 'npm:pi-open-agents' in packages
 assert 'npm:pi-mermaid' not in packages
-assert 'npm:@singh-gur/pi-usage' in packages
+assert 'npm:@singh-gur/pi-usage' not in packages
 assert all('extension' not in entry for entry in pi['packages'] if isinstance(entry, dict))
 assert 'pi-servitors' in (pi_root / 'AGENTS.md').read_text()
 assert not (pi_root / 'extensions/swarm-prompt.ts').exists()

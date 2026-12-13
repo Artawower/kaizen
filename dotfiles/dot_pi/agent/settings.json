@@ -64,12 +64,6 @@
     "npm:billion-context",
     "npm:@observal/pi-insights",
     "npm:pi-provider-fallback",
-    {
-      "source": "npm:@singh-gur/pi-usage",
-      "extensions": [
-        "-index.ts"
-      ]
-    },
     "npm:pi-context-view",
     "npm:pi-trace-extension",
     "npm:pi-open-agents",
