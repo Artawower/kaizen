@@ -48,7 +48,7 @@ When nil, look for inbox.org among the agenda files."
 
 (defun orgtick--record (container)
   (pcase-let ((`(,_ ,level ,state ,_ ,title ,tags) (org-heading-components)))
-    (when (eq container (null state))
+    (when (if container (null state) (equal state "TODO"))
       (let* ((weight (orgtick--weight))
              (face (nth (if org-cycle-level-faces
                             (mod (1- level) org-n-level-faces)
@@ -57,9 +57,14 @@ When nil, look for inbox.org among the agenda files."
              (label (concat (propertize (or title "") 'face face)
                             (when tags (propertize (concat " " tags) 'face 'org-tag))
                             (format "  [%s] " (or weight "?"))
-                            (propertize (format "%s:%d" (buffer-name) (line-number-at-pos))
+                            (propertize (format "L%d  %s" (line-number-at-pos) (buffer-name))
                                         'face 'shadow))))
+        (put-text-property 0 1 'orgtick-file (buffer-name) label)
         (list label (or weight 0) (point-marker) title)))))
+
+(defun orgtick--group (candidate transform)
+  (let ((file (get-text-property 0 'orgtick-file candidate)))
+    (if transform (string-remove-suffix (concat "  " file) candidate) file)))
 
 (defun orgtick--resolve-title (input records)
   (when (string-match-p "[\r\n]" input) (user-error "Expected a single headline"))
@@ -79,7 +84,8 @@ When nil, look for inbox.org among the agenda files."
          (table (lambda (string pred action)
                   (if (eq action 'metadata)
                       '(metadata (display-sort-function . identity)
-                                 (cycle-sort-function . identity))
+                                 (cycle-sort-function . identity)
+                                 (group-function . orgtick--group))
                     (complete-with-action action sorted string pred)))))
     (when (or sorted create)
       (let ((input (completing-read prompt table nil (not create))))
@@ -87,7 +93,7 @@ When nil, look for inbox.org among the agenda files."
             (and create (orgtick--resolve-title input sorted)))))))
 
 (defun orgtick-find ()
-  "Jump to an agenda task, with the heaviest tasks listed first."
+  "Jump to a TODO heading, ranked by weight within each agenda file."
   (interactive)
   (org-goto-marker-or-bmk (or (orgtick--read "Task: ")
                               (user-error "No agenda task selected"))))
@@ -100,7 +106,8 @@ When nil, look for inbox.org among the agenda files."
 
 (defun orgtick--create (title parent)
   (let ((level (if parent (org-get-valid-level (org-outline-level) 1) 1))
-        (state (or (car org-not-done-keywords) (user-error "No active TODO keyword"))))
+        (state (or (car (member "TODO" org-not-done-keywords))
+                   (car org-not-done-keywords) (user-error "No active TODO keyword"))))
     (if parent (org-end-of-subtree t t) (goto-char (point-max)))
     (unless (bolp) (insert "\n"))
     (insert (make-string level ?*) " " state " " title "\n")
@@ -109,7 +116,7 @@ When nil, look for inbox.org among the agenda files."
     (point-marker)))
 
 (defun orgtick-increase-or-create ()
-  "Increment an agenda task or enter a new name to create a task at 1.
+  "Increment a TODO heading or enter a new name to create a task at 1.
 Quit the container prompt to use the inbox.  Save previously clean files."
   (interactive)
   (let* ((task (orgtick--read "Increase or create task: " 'create))

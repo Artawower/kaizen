@@ -24,10 +24,10 @@
          (save-window-excursion
            (with-temp-file inbox (insert "* TODO Same\n:PROPERTIES:\n:WEIGHT: 2\n:END:\n"))
            (with-temp-file project
-             (insert "#+TODO: NEXT WAIT | CLOSED\n* Plan\n** Section\n"
-                     "*** WAIT Same :work:\nSCHEDULED: <2026-12-14 Mon>\n"
+             (insert "#+TODO: NEXT TODO WAIT | CLOSED\n* Plan\n** Section\n"
+                     "*** TODO Same :work:\nSCHEDULED: <2026-12-14 Mon>\n"
                      ":PROPERTIES:\n:WEIGHT: 10\n:END:\n"
-                     "*** NEXT Missing\n*** CLOSED Finished\n* Tail\n"))
+                     "*** TODO Missing\n*** CLOSED Finished\n*** NEXT Later\n*** WAIT Deferred\n* Tail\n"))
            ,@body)
        (dolist (file (list inbox project))
          (when-let* ((buffer (get-file-buffer file)))
@@ -52,11 +52,16 @@
                (lambda (_prompt table _predicate require-match &rest _args)
                  (let* ((items (all-completions "" table))
                         (top (car items))
-                        (meta (completion-metadata "" table nil)))
+                        (meta (completion-metadata "" table nil))
+                        (group (completion-metadata-get meta 'group-function)))
                    (should require-match)
                    (should (eq (completion-metadata-get meta 'display-sort-function) 'identity))
                    (should (equal (mapcar (lambda (s) (car (split-string s))) items)
-                                  '("Same" "Same" "Missing" "Finished")))
+                                  '("Same" "Same" "Missing")))
+                   (should (equal (funcall group top nil) "project.org"))
+                   (should (equal (funcall group (cadr items) nil) "inbox.org"))
+                   (should (string-suffix-p "  project.org" top))
+                   (should (equal (funcall group top t) "Same :work:  [10] L4"))
                    (should (string-prefix-p "Same :work:  [10]" top))
                    (should (eq (get-text-property 0 'face top) 'org-level-3))
                    (should (eq (get-text-property 5 'face top) 'org-tag))
@@ -76,13 +81,16 @@
   (orgtick-test-with-agenda
     (cl-letf (((symbol-function 'completing-read)
                (lambda (_prompt table _pred require-match &rest _args)
-                 (if (not require-match) "New task"
+                 (if (not require-match)
+                     (progn
+                       (should (= (length (all-completions "" table)) 3))
+                       "New task")
                    (let ((items (all-completions "" table)))
                      (should (equal (mapcar (lambda (s) (car (split-string s))) items)
                                     '("Plan" "Section" "Tail")))
                      (cadr items))))))
       (orgtick-increase-or-create))
-    (should (looking-at-p "[*]\\{3\\} NEXT New task$"))
+    (should (looking-at-p "[*]\\{3\\} TODO New task$"))
     (should (equal (org-entry-get nil "WEIGHT") "1"))
     (should (equal (org-get-outline-path) '("Plan" "Section")))
     (should (search-forward "* Tail" nil t))))
@@ -97,7 +105,7 @@
     (let ((orgtick-inbox-file project))
       (orgtick-test-increase "Configured" 'quit)
       (should (equal buffer-file-name project))
-      (should (looking-at-p "[*] NEXT Configured")))))
+      (should (looking-at-p "[*] TODO Configured")))))
 
 (ert-deftest orgtick-rejects-invalid-edits-and-keeps-unsaved-work ()
   (orgtick-test-with-agenda
@@ -146,7 +154,7 @@
         (eval-region (point) (progn (search-forward "#+END_SRC") (line-beginning-position))))
       (with-current-buffer (find-file-noselect project)
         (goto-char (point-min))
-        (search-forward "*** WAIT")
+        (search-forward "*** TODO")
         (jit-lock-fontify-now)
         (should (equal (get-char-property (+ 3 (line-beginning-position)) 'after-string) "[10] "))
         (should-not (buffer-modified-p))
@@ -154,6 +162,6 @@
         (jit-lock-fontify-now)
         (should (equal (get-char-property (+ 3 (line-beginning-position)) 'after-string) "[12] ")))
       (org-agenda-list nil "2026-12-14" 1)
-      (should (string-match-p (regexp-quote "[12] WAIT Same") (buffer-string)))
+      (should (string-match-p (regexp-quote "[12] TODO Same") (buffer-string)))
       (org-todo-list)
       (should (string-match-p (regexp-quote "[2] TODO Same") (buffer-string))))))

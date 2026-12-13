@@ -19,7 +19,8 @@ Use Org's parser with each file's TODO keywords. Check every headline, including
 
 From the Kaizen root run `emacs -Q --batch -l tests/emacs-orgtick.el -f ert-run-tests-batch-and-exit`. Compare `dotfiles/dot_emacs.d/orgtick.el` and the Org task weights block in `dotfiles/dot_emacs.d/README.org` with these invariants:
 
-- Rank numerically, highest first. Distinguish identical titles by location. A selected task opens its exact heading. Completion uses the Org level face without stars, `org-tag` for tags and no explicit font sizes. Agenda and TODO views show stored weights. In agenda source buffers the weight is a display overlay, never text added to the heading.
+- Find and increment offer only the exact `TODO` state. Rank by descending numeric weight within file groups. Ungrouped completion keeps the file name in each row and ranks globally.
+- Distinguish identical titles by location. A selected task opens its exact heading. Completion uses the Org level face without stars, `org-tag` for tags and no explicit font sizes. Agenda and TODO views show stored weights. In agenda source buffers the weight is a display overlay, never text added to the heading.
 - Increment only the selected task's local value. A new task starts at 1 under a heading without a TODO keyword. Quitting the destination prompt uses the configured inbox or agenda `inbox.org`; quitting the task prompt writes nothing.
 - Setting a weight from body text edits its containing heading. Invalid edits leave the file unchanged.
 
