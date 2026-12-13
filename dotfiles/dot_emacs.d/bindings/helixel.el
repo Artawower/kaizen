@@ -659,6 +659,9 @@ A selection that is not a match of the active search starts a new search."
   (helixel-define-key 'normal (kbd "SPC a P") #'my/org-pomodoro-finish-and-done)
   (helixel-define-key 'normal (kbd "SPC a s") #'my/org-pomodoro-status))
 
+(with-eval-after-load 'consult-zoxide
+  (helixel-define-key 'normal (kbd "SPC f z") #'consult-zoxide))
+
 
 (with-eval-after-load 'husky
   (helixel-define-key 'normal (kbd "g d") #'husky-lsp-find-definition)

@@ -3165,6 +3165,11 @@ Function for search in buffer depends or visual or normal line
   (add-hook 'after-change-major-mode-hook #'my/consult-treesit-setup))
 #+END_SRC
 
+*** Zoxide integration
+#+BEGIN_SRC emacs-lisp :results silent
+(use-package consult-zoxide 
+  :defer t)
+#+END_SRC
 ** Corfu
 *** Core package
 #+BEGIN_SRC emacs-lisp
