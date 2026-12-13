@@ -5003,7 +5003,7 @@ Automatically creates parent directories if needed."
   (org-agenda-span 'day)
   (org-agenda-show-log t)
   (org-agenda-start-with-log-mode t)
-  (org-agenda-log-mode-items '(closed state))
+  (org-agenda-log-mode-items '(closed state clock))
   (org-agenda-window-setup 'only-window)
   (org-agenda-restore-windows-after-quit t)
   :config

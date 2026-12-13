@@ -1,5 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
+(require 'cl-lib)
 (require 'org)
 (require 'org-agenda)
 
@@ -18,6 +19,43 @@ When nil, look for inbox.org among the agenda files."
       (when (string-match-p "\\`[0-9]+\\'" value)
         (string-to-number value))
     (or default 0)))
+
+(defun orgtick--checked-weight ()
+  (let ((weight (orgtick--weight))
+        (drawer (org-get-property-block))
+        (case-fold-search t))
+    (when (or (null weight)
+              (and drawer
+                   (or (> (count-matches "^[ \t]*:WEIGHT:" (car drawer) (cdr drawer)) 1)
+                       (> (count-matches "^[ \t]*:WEIGHT[+]:" (car drawer) (cdr drawer)) 0))))
+      (user-error "Invalid WEIGHT at %s:%d" buffer-file-name (line-number-at-pos)))
+    weight))
+
+(cl-defun orgtick-top (&key file headline tag)
+  "Return the heaviest matching TODO as a plist, or nil if none match.
+FILE is an agenda file stem or basename.  HEADLINE matches a title or
+ancestor ignoring case.  TAG follows Org inheritance.  Ties keep agenda
+file order, then document order.  All supplied filters must match."
+  (let ((files (org-agenda-files t)) best)
+    (when file
+      (setq files (seq-filter (lambda (path)
+                                (or (equal file (file-name-base path))
+                                    (equal file (file-name-nondirectory path))))
+                              files))
+      (when (cdr files) (user-error "Ambiguous agenda file: %s" file)))
+    (when files
+      (org-map-entries
+       (lambda ()
+         (when (and (equal (org-get-todo-state) "TODO")
+                    (or (not tag) (member (string-trim tag ":" ":") (org-get-tags)))
+                    (or (not headline) (member-ignore-case headline (org-get-outline-path t))))
+           (let ((weight (orgtick--checked-weight)))
+             (when (> weight (or (plist-get best :weight) -1))
+               (setq best (list :file (buffer-file-name) :line (line-number-at-pos)
+                                :title (substring-no-properties (org-get-heading t t t t))
+                                :weight weight))))))
+       nil files))
+    best))
 
 (defun orgtick--label ()
   (when-let* ((weight (org-entry-get nil "WEIGHT" nil t)))
