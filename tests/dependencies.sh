@@ -177,13 +177,19 @@ class DependenciesTests(unittest.TestCase):
         self.assertNotIn(["/fake path/brew", "upgrade", "--yes"], commands)
 
     def test_tools_overrides_roundtrip_and_empty_global_config(self):
-        sample = feature(tools={"node": "20", "python": "3.11"})
+        npm_tool = {"version": "1.0.0", "trust_policy_excludes": ["dep"]}
+        features = [
+            feature("first", tools={"node": "18", "python": "3.11"}),
+            feature("second", tools={"node": "20", "python": "3.12", "npm:cli": npm_tool}),
+        ]
         dependencies = {"tools": {"node": "22", "tool name": 'v"quoted'}}
-        config = self.instance._bootstrap_config([sample], dependencies, "sync", dotfiles=False)
+        expected = {"node": "22", "python": "3.12", "npm:cli": npm_tool, "tool name": 'v"quoted'}
+        config = self.instance._bootstrap_config(features, dependencies, "sync", dotfiles=False)
         kaizen.write_toml(config, kaizen.BOOTSTRAP_CONFIG)
         self.assertEqual(kaizen.read_toml(kaizen.BOOTSTRAP_CONFIG), config)
-        self.instance._generate_mise_config([sample], dependencies)
-        self.assertEqual(kaizen.read_toml(kaizen.MISE_CONFIG)["tools"], config["tools"])
+        self.assertEqual(config["tools"], expected)
+        self.instance._generate_mise_config(features, dependencies)
+        self.assertEqual(kaizen.read_toml(kaizen.MISE_CONFIG)["tools"], expected)
         self.instance._generate_mise_config([], {})
         self.assertFalse(kaizen.MISE_CONFIG.exists())
 
