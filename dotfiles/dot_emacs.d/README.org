@@ -5058,9 +5058,59 @@ Automatically creates parent directories if needed."
         org-pomodoro-ticking-sound-p t
         org-pomodoro-keep-killed-pomodoro-time t
         org-pomodoro-ticking-frequency 1
-        org-pomodoro-ticking-sound-states '(:pomodoro)
+        org-pomodoro-manual-break t
+        org-pomodoro-length 45
+        org-pomodoro-ticking-sound-states '(:pomodoro :overtime)
         org-pomodoro-audio-player "afplay"
         org-pomodoro-ticking-sound-args "-v 0.5"))
+
+(defun my/org-pomodoro-status ()
+  (interactive)
+  (if (memq (bound-and-true-p org-pomodoro-state)
+            '(:pomodoro :overtime))
+      (let* ((remaining (ceiling (org-pomodoro-remaining-seconds)))
+             (elapsed (- (* org-pomodoro-length 60) remaining))
+             (overtime (eq org-pomodoro-state :overtime))
+             (seconds (abs remaining)))
+        (message "🍅 %02d:%02d elapsed | %02d:%02d %s"
+                 (/ elapsed 60) (% elapsed 60)
+                 (/ seconds 60) (% seconds 60)
+                 (if overtime "overtime" "remaining")))
+    (message "No active pomodoro")))
+
+(defun my/org-pomodoro-finish-and-done ()
+  "Finish the current pomodoro and mark its task as DONE."
+  (interactive)
+  (unless (and (memq (bound-and-true-p org-pomodoro-state)
+                     '(:pomodoro :overtime))
+               (org-clocking-p))
+    (user-error "No active pomodoro"))
+  (let ((marker (copy-marker org-clock-hd-marker)))
+    (unwind-protect
+        (progn
+          (org-pomodoro-finished)
+          (org-with-point-at marker
+            (org-todo 'done))
+          (org-agenda-maybe-redo))
+      (set-marker marker nil))))
+#+END_SRC
+
+Use value from effort for pomodoro timers
+#+BEGIN_SRC emacs-lisp :results silent
+(defun my/org-pomodoro-set-length-from-effort (&optional state)
+  (when (eq state :pomodoro)
+    (setq org-pomodoro-length
+          (or (when (and (markerp org-clock-marker)
+                         (marker-buffer org-clock-marker))
+                (org-with-point-at org-clock-marker
+                  (when-let* ((effort (org-entry-get nil "EFFORT"))
+                              (minutes (org-duration-to-minutes effort))
+                              ((> minutes 0)))
+                    (ceiling minutes))))
+              25))))
+
+(advice-add 'org-pomodoro-start
+            :before #'my/org-pomodoro-set-length-from-effort)
 #+END_SRC
 
 ** Org superagenda
@@ -5078,7 +5128,7 @@ Automatically creates parent directories if needed."
             :log "closed"
             :todo "DONE"
             :order 6
-            :face 'shadow)
+            :face shadow)
 
           ( :name "  Next work"
             :and ( :category "work"
@@ -5117,19 +5167,71 @@ Automatically creates parent directories if needed."
 #+BEGIN_SRC emacs-lisp :results silent
 (use-package org-habit
   :ensure nil
-  :defer t
+  :demand t
   :custom
-  (org-habit-graph-column 50)
-  (org-habit-show-all-today t)
+  (org-habit-graph-column 80)
+  (org-habit-show-all-today nil)
+  (org-habit-show-habits-only-for-today nil)
   (org-habit-preceding-days 21)
   (org-habit-following-days 0)
   :config
   (add-to-list 'org-modules 'org-habit))
-#+END_SRC
-** Habit stats
-#+BEGIN_SRC emacs-lisp :results silent
-(use-package org-habit-stats
-  :defer t)
+
+(use-package org-window-habit
+  :ensure (:host github :repo "colonelpanic8/org-window-habit")
+  :after org-habit
+  :demand t
+  :custom
+  (org-window-habit-preceding-intervals 21)
+  (org-window-habit-following-intervals 0)
+  (org-window-habit-show-streak nil)
+  (org-window-habit-graph-assessment-fn #'my/org-window-habit-graph-assessment)
+  (org-window-habit-repeat-to-scheduled t)
+  (org-window-habit-repeat-to-deadline nil)
+  :config
+  (defun my/org-window-habit-graph-assessment (_without with completions phase habit window)
+    (cond
+     ((> completions 0) '(?+ org-done))
+     ((and (eq phase 'present)
+           (when-let* ((next (org-window-habit-graph-next-required-interval habit)))
+             (org-window-habit-time-falls-in-assessment-interval window next)))
+      '(?! org-todo))
+     ((and (eq phase 'past) (< with 1)) '(?. shadow))
+     (t '(?- shadow))))
+
+  (defun my/org-window-habit-skip-off-days ()
+    (when (and org-agenda-current-date (org-window-habit-entry-p))
+      (let* ((time (org-time-from-absolute
+                    (calendar-absolute-from-gregorian org-agenda-current-date)))
+             (habit (org-window-habit-create-instance-from-heading-at-point time)))
+        (when (or (null habit)
+                  (not (org-window-habit-time-on-allowed-day-p time (oref habit only-days))))
+          (org-entry-end-position)))))
+
+  (defun my/org-window-habit-day-entries (original file date &rest types)
+    (let* ((skip-function org-agenda-skip-function-global)
+           (org-agenda-skip-function-global
+            (if (equal types '(:todo))
+                skip-function
+              (lambda ()
+                (or (my/org-window-habit-skip-off-days)
+                    (org-agenda-skip-eval skip-function))))))
+      (apply original file date types)))
+
+  (defun my/org-window-habit-preserve-scheduled-time (original &rest args)
+    (let* ((scheduled (org-entry-get nil "SCHEDULED"))
+           (time (and scheduled (org-parse-time-string scheduled t)))
+           (result (apply original args)))
+      (when (and org-window-habit-repeat-to-scheduled (nth 2 time))
+        (org-schedule nil
+                      (format "%s %02d:%02d"
+                              (format-time-string "%F" (org-get-scheduled-time nil))
+                              (nth 2 time) (nth 1 time))))
+      result))
+
+  (advice-add 'org-agenda-get-day-entries :around #'my/org-window-habit-day-entries)
+  (advice-add 'org-window-habit-auto-repeat :around #'my/org-window-habit-preserve-scheduled-time)
+  (org-window-habit-mode 1))
 #+END_SRC
 ** Org menu
 #+BEGIN_SRC emacs-lisp
