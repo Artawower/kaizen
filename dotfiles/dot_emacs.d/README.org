@@ -5044,6 +5044,19 @@ Automatically creates parent directories if needed."
                   (apply orig args)))))
 #+END_SRC
 
+** Org task weights
+#+BEGIN_SRC emacs-lisp :results silent
+(require 'orgtick (expand-file-name "orgtick.el" user-emacs-directory))
+(setq orgtick-inbox-file (expand-file-name "inbox.org" my/agenda-dir))
+(add-hook 'org-mode-hook #'orgtick-show-agenda-weights t)
+(setq org-agenda-prefix-format
+      (mapcar (lambda (entry)
+                (if (string-match-p "%(orgtick-agenda-weight)" (cdr entry))
+                    entry
+                  (cons (car entry) (concat (cdr entry) "%(orgtick-agenda-weight)"))))
+              org-agenda-prefix-format))
+#+END_SRC
+
 ** Visit org agenda files
 #+BEGIN_SRC emacs-lisp :results silent
 (defun my/open-agenda-file ()
