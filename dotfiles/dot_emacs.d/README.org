@@ -5070,9 +5070,10 @@ range and =[= / =]= to move between periods. Press =1= for All, =2= for
 Heatmap, =3= for Timeline, =4= for Tasks or =5= for Tags. Use =TAB= then =RET=
 to open a tab, day or task. Return from a day with =b= and refresh with =g=.
 
-Press =f= or activate a tag to filter the whole report. Activate the selected
-tag again to clear it. Tags follow Org inheritance unless =org-stat-local-tags-only=
-is enabled. Each tag counts overlapping minutes once. A task with two tags
+Press =f= or activate a tag to filter the whole report. Press =x= or activate the
+selected tag again to clear it. Tags follow Org inheritance unless
+=org-stat-local-tags-only= is enabled. Each tag counts overlapping minutes
+once. A task with two tags
 contributes its full time to both, so percentages can add up to more than 100%.
 
 =M-x customize-group RET org-stat= controls the default tab, date formats,

@@ -870,6 +870,6 @@
       (should (eq (key-binding (kbd "SPC b b")) #'switch-to-buffer))
       (should (eq (key-binding "j") #'helixel-next-line))
       (should (eq (key-binding "k") #'helixel-previous-line))
-      (dolist (key '("1" "5" "[" "]" "f" "у" "q" "й"))
+      (dolist (key '("1" "5" "[" "]" "f" "у" "x" "ч" "q" "й"))
         (should (eq (key-binding key) (keymap-lookup org-stat-mode-map key)))))
     (should-not helixel-global-mode)))

@@ -122,7 +122,7 @@
                (let ((command (key-binding (string latin))))
                  (should (commandp command))
                  (should (eq command (key-binding (string russian))))))
-             "dwmyr[]gbqf" "пцьщыхъеийу")))
+             "dwmyr[]gbqfx" "пцьщыхъеийуч")))
 
 (ert-deftest org-stat-switches-tabs-without-reading-files ()
   (org-stat-test-with-agenda
@@ -244,7 +244,10 @@
           (cl-letf (((symbol-function 'completing-read) (lambda (&rest _) org-stat--untagged)))
             (call-interactively (key-binding "f")))
           (should (search-forward "Total 1:25"))
-          (should-not (search-forward "Beta" nil t)))))))
+          (should-not (search-forward "Beta" nil t))
+          (call-interactively (key-binding "x"))
+          (should-not org-stat--filter)
+          (should (search-forward "Total 3:10")))))))
 
 (ert-deftest org-stat-opens-full-frame-and-restores-windows ()
   (org-stat-test-with-agenda
@@ -270,3 +273,20 @@
       (should (equal (caddar org-stat-tabs) "Overview"))
       (should (eq (caar (last org-stat-tabs)) 'tags)))
     (should (= (length org-stat-tabs) 4))))
+
+(ert-deftest org-stat-year-aligns-months-and-fills-dashboard-width ()
+  (let ((org-agenda-files nil) (system-time-locale "C") (org-stat-width 96))
+    (with-temp-buffer
+      (org-stat-mode)
+      (dolist (width '(57 96))
+        (let ((org-stat-width width))
+          (cl-letf (((symbol-function 'window-body-width) (lambda (&rest _) 144)))
+            (org-stat--show (org-stat--period 'year (org-time-string-to-absolute "2026-01-01")) 'heatmap))
+          (search-forward "Heatmap    less")
+          (search-forward "Dec")
+          (let ((column (- (current-column) 3)))
+            (search-forward "Tue  ")
+            (move-to-column column)
+            (should (= (button-get (button-at (point)) 'day) (org-time-string-to-absolute "2026-12-01")))
+            (end-of-line)
+            (should (= (current-column) (+ (/ (- 144 width) 2) width)))))))))

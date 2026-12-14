@@ -669,7 +669,7 @@ A selection that is not a match of the active search starts a new search."
                 (let ((helixel-global-mode t))
                   (helixel-mode-maybe-activate)
                   (helixel--refresh-overriding-maps)))))
-  (dolist (key '("1" "2" "3" "4" "5" "[" "]" "f" "у"))
+  (dolist (key '("1" "2" "3" "4" "5" "[" "]" "f" "у" "x" "ч"))
     (helixel-define-key 'motion key (keymap-lookup org-stat-mode-map key) 'org-stat-mode)))
 
 (with-eval-after-load 'orgtick

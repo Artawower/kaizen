@@ -385,27 +385,41 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
              (dotimes (i 7) (org-stat--cell days (+ index i) scale width)))
     (insert "\n")))
 
-(defun org-stat--months (week count)
-  (insert org-stat--margin "     ")
-  (dotimes (i count)
-    (let* ((day (+ week (* i 7) 6))
-           (label (org-stat--date day "%b")))
-      (when (and (or (zerop i) (<= (cadr (calendar-gregorian-from-absolute day)) 7))
-                 (<= (+ i (string-width label)) count) (<= (current-column) (+ (length org-stat--margin) 5 i)))
-        (move-to-column (+ (length org-stat--margin) 5 i) t)
-        (insert (org-stat--styled label 'org-stat-label)))))
+(defun org-stat--week-layout (week end count left)
+  "Place COUNT weeks from LEFT, sharing spare columns between months."
+  (let* ((labels (cl-loop for i below count
+                          for day = (min (1- end) (+ week (* i 7) 6))
+                          for month = (org-stat--date day "%b")
+                          with previous = nil
+                          collect (unless (equal previous month) (setq previous month))))
+         (breaks (cl-count-if #'identity (cdr labels)))
+         (extra (if (eq (car org-stat--view) 'year) (- (org-stat--right-edge) left count) 0))
+         (group 0))
+    (cl-loop for label in labels for i from 0
+             when (and label (> i 0)) do (cl-incf group)
+             collect (cons (+ left i (round (* group extra) (max 1 breaks))) label))))
+
+(defun org-stat--months (layout)
+  (pcase-dolist (`(,column . ,label) layout)
+    (when (and label (<= (current-column) column)
+               (<= (+ column (string-width label)) (org-stat--right-edge)))
+      (indent-to column)
+      (insert (org-stat--styled label 'org-stat-label))))
   (insert "\n"))
 
 (defun org-stat--contributions (days offset scale)
-  (let ((width (max 1 (min org-stat-weeks-per-row (- org-stat--width 5))))
-        (start (org-stat--day-date (aref days 0))))
+  (let* ((start (org-stat--day-date (aref days 0)))
+         (end (+ start (length days)))
+         (left (+ (length org-stat--margin) 2 (seq-max (mapcar #'string-width calendar-day-abbrev-array))))
+         (width (max 1 (min org-stat-weeks-per-row (- (org-stat--right-edge) left)))))
     (cl-loop for first from (- offset) below (length days) by (* 7 width)
              for count = (min width (ceiling (- (length days) first) 7))
-             do (org-stat--months (+ start first) count)
+             for layout = (org-stat--week-layout (+ start first) end count left)
+             do (org-stat--months layout)
              (dotimes (i 7)
-               (insert org-stat--margin (org-stat--styled (org-stat--weekday i) 'org-stat-label) "  ")
-               (dotimes (j count)
-                 (org-stat--cell days (+ first i (* 7 j)) scale 1))
+               (insert org-stat--margin (org-stat--styled (org-stat--weekday i) 'org-stat-label))
+               (cl-loop for (column) in layout for index from (+ first i) by 7
+                        do (indent-to column) (org-stat--cell days index scale 1))
                (insert "\n")))))
 
 (defun org-stat--heatmap (days)
@@ -504,6 +518,11 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
   (setq org-stat--filter tag
         org-stat--report (org-stat--summarize))
   (org-stat--render))
+
+(defun org-stat-clear-tag ()
+  "Remove the active tag filter without rescanning the agenda."
+  (interactive)
+  (when org-stat--filter (org-stat-filter-tag nil)))
 
 (defun org-stat--tag-button (button)
   (let ((tag (button-get button 'org-stat-tag)))
@@ -612,7 +631,7 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
     (when org-stat--filter
       (insert org-stat--margin)
       (org-stat--tag-link org-stat--filter)
-      (insert (org-stat--muted "  ×  RET to clear\n")))
+      (insert (org-stat--muted "  ×  x / RET to clear\n")))
     (when org-stat-show-hints (org-stat--insert-hints))))
 
 (defun org-stat--resize (window)
@@ -681,6 +700,7 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
   "TAB" #'forward-button "<backtab>" #'backward-button)
 
 (dolist (key '("f" "у")) (keymap-set org-stat-mode-map key #'org-stat-filter-tag))
+(dolist (key '("x" "ч")) (keymap-set org-stat-mode-map key #'org-stat-clear-tag))
 (dolist (key '("q" "й")) (keymap-set org-stat-mode-map key #'org-stat-quit))
 
 (dotimes (i 5)
