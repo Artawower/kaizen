@@ -1,0 +1,720 @@
+;; -*- lexical-binding: t; -*-
+
+(require 'button)
+(require 'cl-lib)
+(require 'calendar)
+(require 'color)
+(require 'org-clock)
+(require 'org-element)
+
+(defgroup org-stat nil
+  "Activity reports from Org clocks."
+  :group 'org)
+
+(defcustom org-stat-directory nil
+  "Limit agenda files to this directory and its subdirectories."
+  :type '(choice (const nil) directory))
+
+(defcustom org-stat-default-period 'week
+  "Previous complete period to show, or a number of days ending yesterday."
+  :type '(choice (const day) (const week) (const month) (const year) natnum))
+
+(defcustom org-stat-default-tab 'all
+  "Section to open in a new dashboard."
+  :type '(choice (const all) (const heatmap) (const timeline) (const tasks) (const tags)))
+
+(defconst org-stat--tags-tab '(tags "#" "Tags"))
+
+(defcustom org-stat-tabs `((all "◈" "All") (heatmap "▦" "Heatmap")
+                           (timeline "◷" "Timeline") (tasks "◆" "Tasks")
+                           ,org-stat--tags-tab)
+  "Dashboard tabs in display order, each with a custom icon and label.
+Include each tab once."
+  :type '(repeat (list (choice (const all) (const heatmap) (const timeline) (const tasks) (const tags))
+                       (string :tag "Icon") (string :tag "Label"))))
+
+(defcustom org-stat-heatmap-scale '((0 "·") (1 "░") (60 "▒") (180 "▓") (360 "█"))
+  "Minimum minutes and single-column glyphs, ascending from zero.
+Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
+  :type '(repeat (list (natnum :tag "Minutes") (string :tag "Glyph"))))
+
+(defcustom org-stat-width 96
+  "Maximum dashboard width in columns, or nil to use the whole window."
+  :type '(choice (const :tag "Full width" nil) natnum))
+
+(defcustom org-stat-padding 2
+  "Minimum space on each side when the window is wide enough."
+  :type 'natnum)
+
+(defcustom org-stat-heatmap-columns nil
+  "Maximum weekday column width, or nil to fill the dashboard."
+  :type '(choice (const :tag "Automatic" nil) natnum))
+
+(defcustom org-stat-local-tags-only nil
+  "Ignore inherited tags instead of following `org-use-tag-inheritance'."
+  :type 'boolean)
+
+(defcustom org-stat-compact-after 31
+  "Use a compact contribution grid for longer periods, in days."
+  :type 'natnum)
+
+(defcustom org-stat-weeks-per-row 53
+  "Maximum weeks in each block of the compact calendar."
+  :type 'natnum)
+
+(defcustom org-stat-timeline-width nil
+  "Maximum timeline width, or nil to fill the dashboard."
+  :type '(choice (const :tag "Automatic" nil) natnum))
+
+(defcustom org-stat-timeline-glyphs '("━" "┄")
+  "Single-column glyphs for clocked time and gaps."
+  :type '(list (string :tag "Active") (string :tag "Gap")))
+
+(defcustom org-stat-show-idle-days nil
+  "Keep idle timeline rows even for periods longer than a week."
+  :type 'boolean)
+
+(defcustom org-stat-date-format "%d %b %Y"
+  "Date format used in the dashboard title and day tooltips."
+  :type 'string)
+
+(defcustom org-stat-row-date-format "%d %b"
+  "Short date format for calendar and timeline rows."
+  :type 'string)
+
+(defcustom org-stat-show-hints t
+  "Show the keyboard hints below the tabs."
+  :type 'boolean)
+
+(defface org-stat-selected '((t :inherit font-lock-keyword-face :weight bold :inverse-video t))
+  "Selected tab.")
+(defface org-stat-tab '((t :inherit default))
+  "Unselected tabs.")
+(defface org-stat-label '((t :inherit font-lock-type-face))
+  "Weekdays and time axis labels.")
+(defface org-stat-heading '((t :inherit font-lock-function-name-face :weight bold))
+  "Section headings and date range.")
+(defface org-stat-duration '((t :inherit font-lock-constant-face))
+  "Time totals.")
+(defface org-stat-muted '((t :inherit shadow))
+  "Secondary labels, hints and timeline gaps.")
+(defface org-stat-active '((t :inherit font-lock-string-face))
+  "Active timeline segments.")
+(defface org-stat-hot '((t :inherit org-stat-active))
+  "High end of the heatmap.")
+(defface org-stat-empty '((t :inherit org-stat-muted))
+  "Empty days and the low end of the heatmap.")
+(defface org-stat-task '((t :inherit default))
+  "Task titles.")
+(defface org-stat-tag '((t :inherit font-lock-keyword-face))
+  "Clickable Org tags.")
+
+(defconst org-stat--untagged "[untagged]")
+(defconst org-stat--hints '("d day" "w week" "m month" "y year" "r range" "[ ] move"
+                           "f tag" "g refresh" "q quit"))
+(defvar-local org-stat--windows nil)
+(defvar-local org-stat--filter nil)
+(defvar-local org-stat--all-tasks nil)
+(defvar-local org-stat--window-width nil)
+(defvar org-stat--margin "")
+(defvar org-stat--width nil)
+
+(cl-defstruct org-stat--day date spans minutes)
+(cl-defstruct org-stat--task marker minutes title file tags spans)
+(cl-defstruct org-stat--report days tasks total tags)
+
+(defvar-local org-stat--tab nil)
+(defvar-local org-stat--report nil)
+(defvar-local org-stat--view nil)
+(defvar-local org-stat--back nil)
+
+(defun org-stat--today ()
+  (calendar-absolute-from-gregorian (calendar-current-date)))
+
+(defun org-stat--monday (day)
+  (- day (mod (1- day) 7)))
+
+(defun org-stat--period (unit day)
+  "Return (UNIT START END) containing DAY, with END exclusive."
+  (pcase-let ((`(,month ,_ ,year) (calendar-gregorian-from-absolute day)))
+    (pcase unit
+      ('day (list unit day (1+ day)))
+      ('week (let ((start (org-stat--monday day))) (list unit start (+ start 7))))
+      ('month (let ((start (calendar-absolute-from-gregorian (list month 1 year))))
+                (list unit start (+ start (calendar-last-day-of-month month year)))))
+      ('year (list unit (calendar-absolute-from-gregorian (list 1 1 year))
+                   (calendar-absolute-from-gregorian (list 1 1 (1+ year)))))
+      ((pred integerp)
+       (unless (> unit 0) (user-error "Period must be positive"))
+       (org-stat--range (1+ (- day unit)) day)))))
+
+(defun org-stat--range (start last)
+  (when (> start last) (user-error "End date precedes start date"))
+  (list 'range start (1+ last)))
+
+(defun org-stat--shift (view direction)
+  (pcase-let ((`(,unit ,start ,end) view))
+    (if (eq unit 'range)
+        (let ((delta (* direction (- end start))))
+          (list unit (+ start delta) (+ end delta)))
+      (org-stat--period unit (if (< direction 0) (1- start) end)))))
+
+(defun org-stat--minutes (time)
+  (floor (time-convert time 'integer) 60))
+
+(defun org-stat--midnight (day)
+  (pcase-let ((`(,month ,date ,year) (calendar-gregorian-from-absolute day)))
+    (org-stat--minutes (encode-time 0 0 0 date month year))))
+
+(defun org-stat--date (day &optional format)
+  (format-time-string (or format org-stat-date-format) (* 60 (org-stat--midnight day))))
+
+(defun org-stat--duration (minutes)
+  (format "%d:%02d" (/ minutes 60) (% minutes 60)))
+
+(defun org-stat--clock (start end now)
+  "Clip the CLOCK at point to [START, END), in epoch minutes."
+  (let* ((element (org-element-at-point))
+         (stamp (and (eq (org-element-type element) 'clock)
+                     (org-element-property :value element))))
+    (when (and stamp (org-element-property :hour-start stamp))
+      (let ((a (max start (org-stat--minutes (org-timestamp-to-time stamp))))
+            (b (cond
+                ((eq (org-element-property :type stamp) 'inactive-range)
+                 (org-stat--minutes (org-timestamp-to-time stamp t)))
+                ((and (eq (marker-buffer org-clock-marker) (current-buffer))
+                      (<= (line-beginning-position) org-clock-marker (line-end-position)))
+                 now))))
+        (when (and b (< a (min b end))) (cons a (min b end)))))))
+
+(defun org-stat--heading-marker ()
+  (save-excursion
+    (if (org-before-first-heading-p) (goto-char (point-min))
+      (org-back-to-heading t))
+    (point-marker)))
+
+(defun org-stat--scan (tasks start end now)
+  (org-with-wide-buffer
+   (goto-char (point-min))
+   (while (re-search-forward org-clock-line-re nil t)
+     (when-let* ((span (org-stat--clock start end now)))
+       (push span (gethash (org-stat--heading-marker) tasks))))))
+
+(defun org-stat--collect (start end)
+  "Group valid clock intervals by the marker of their owning heading."
+  (let ((tasks (make-hash-table :test #'equal))
+        (now (org-stat--minutes (current-time))))
+    (dolist (file (org-agenda-files t))
+      (when (or (not org-stat-directory) (file-in-directory-p file org-stat-directory))
+        (with-current-buffer (org-get-agenda-file-buffer file)
+          (org-stat--scan tasks start end now))))
+    tasks))
+
+(defun org-stat--merge (spans)
+  "Return the union of SPANS in chronological order."
+  (let (merged)
+    (dolist (span (sort spans #'car-less-than-car))
+      (if (and merged (<= (car span) (cdar merged)))
+          (setcdr (car merged) (max (cdr span) (cdar merged)))
+        (push (cons (car span) (cdr span)) merged)))
+    (nreverse merged)))
+
+(defun org-stat--total (spans)
+  (cl-loop for (a . b) in spans sum (- b a)))
+
+(defun org-stat--daily (start end spans)
+  "Split sorted, merged SPANS at local midnights."
+  (let ((days (make-vector (- end start) nil))
+        (from (org-stat--midnight start)))
+    (dotimes (i (length days))
+      (let* ((date (+ start i)) (to (org-stat--midnight (1+ date))) slices)
+        (while (and spans (<= (cdar spans) to))
+          (push (cons (max from (caar spans)) (cdar spans)) slices)
+          (pop spans))
+        (when (and spans (< (caar spans) to))
+          (push (cons (max from (caar spans)) to) slices))
+        (aset days i (make-org-stat--day :date date :minutes (org-stat--total slices)
+                                         :spans (nreverse slices)))
+        (setq from to)))
+    days))
+
+(defun org-stat--task (marker spans)
+  (org-with-point-at marker
+    (let ((heading (org-at-heading-p)))
+      (make-org-stat--task
+       :marker marker :minutes (org-stat--total spans) :spans spans
+       :title (if heading (substring-no-properties (org-get-heading t t t t)) "(file)")
+       :tags (mapcar #'substring-no-properties
+                     (if heading (org-get-tags nil org-stat-local-tags-only)
+                       (unless org-stat-local-tags-only org-file-tags)))
+       :file (file-name-nondirectory buffer-file-name)))))
+
+(defun org-stat--read-tasks (start end)
+  (let (tasks)
+    (maphash (lambda (marker clocks)
+               (push (org-stat--task marker (org-stat--merge clocks)) tasks))
+             (org-stat--collect (org-stat--midnight start) (org-stat--midnight end)))
+    (cl-sort tasks #'> :key #'org-stat--task-minutes)))
+
+(defun org-stat--categories (task)
+  (or (org-stat--task-tags task) (list org-stat--untagged)))
+
+(defun org-stat--task-union (tasks)
+  (org-stat--merge (mapcan (lambda (task) (copy-sequence (org-stat--task-spans task))) tasks)))
+
+(defun org-stat--tag-totals (tasks)
+  "Count intersecting clocks once per tag, even across different tasks."
+  (let ((groups (make-hash-table :test #'equal)) totals)
+    (dolist (task tasks)
+      (dolist (tag (org-stat--categories task))
+        (push task (gethash tag groups))))
+    (maphash (lambda (tag group)
+               (push (cons tag (org-stat--total (org-stat--task-union group))) totals))
+             groups)
+    (cl-sort totals #'> :key #'cdr)))
+
+(defun org-stat--summarize ()
+  (let* ((rows (if org-stat--filter
+                   (seq-filter (lambda (task) (member org-stat--filter (org-stat--categories task)))
+                               org-stat--all-tasks)
+                 org-stat--all-tasks))
+         (spans (org-stat--task-union rows)))
+    (make-org-stat--report :total (org-stat--total spans) :tasks rows
+                           :tags (org-stat--tag-totals rows)
+                           :days (org-stat--daily (nth 1 org-stat--view) (nth 2 org-stat--view) spans))))
+
+(defun org-stat--styled (text face)
+  (propertize text 'face face))
+
+(defun org-stat--muted (text)
+  (org-stat--styled text 'org-stat-muted))
+
+(defun org-stat--center (text width)
+  (let* ((padding (max 0 (- width (string-width text))))
+         (left (/ padding 2)))
+    (concat (make-string left ?\s) text (make-string (- padding left) ?\s))))
+
+(defun org-stat--row-date (date)
+  (org-stat--date date org-stat-row-date-format))
+
+(defun org-stat--label-width (days)
+  (cl-loop for day across days maximize (string-width (org-stat--row-date (org-stat--day-date day)))))
+
+(defun org-stat--right-edge ()
+  (+ (length org-stat--margin) org-stat--width))
+
+(defun org-stat--wrap-before (text &optional left)
+  (let ((indent (or left (length org-stat--margin))))
+    (when (> (current-column) indent)
+      (insert (if (<= (+ (current-column) 2 (string-width text)) (org-stat--right-edge))
+                  "  " "\n")))
+    (indent-to indent)))
+
+(defun org-stat--section (tab &optional detail)
+  (pcase-let ((`(,_ ,icon ,label) (assq tab org-stat-tabs)))
+    (insert "\n" org-stat--margin (org-stat--styled (concat icon "  " label) 'org-stat-heading)
+            "    " (or detail "") "\n\n")))
+
+(defun org-stat--day-button (button)
+  (org-stat--show (org-stat--period 'day (button-get button 'day))
+                  (if (eq org-stat--tab 'heatmap) 'timeline org-stat--tab)))
+
+(defun org-stat--day-link (day text face)
+  (let ((date (org-stat--day-date day)))
+    (insert-text-button text 'face face 'day date 'action #'org-stat--day-button
+                        'help-echo (concat (org-stat--date date) "  "
+                                           (org-stat--duration (org-stat--day-minutes day))))))
+
+(defun org-stat--palette ()
+  "Interpolate theme colors, retaining distinct glyphs on monochrome displays."
+  (let* ((low (face-foreground 'org-stat-empty nil t))
+         (high (face-foreground 'org-stat-hot nil t))
+         (start (and low (color-name-to-rgb low)))
+         (end (and high (color-name-to-rgb high)))
+         (steps (max 0 (- (length org-stat-heatmap-scale) 2)))
+         (colors (when (and start end) (color-gradient start end steps))))
+    (append '(org-stat-empty)
+            (if colors
+                (mapcar (lambda (rgb) (list :foreground (apply #'color-rgb-to-hex (append rgb '(2))))) colors)
+              (make-list steps 'org-stat-hot))
+            '(org-stat-hot))))
+
+(defun org-stat--heat-scale ()
+  (unless (and (cdr org-stat-heatmap-scale)
+               (cl-every (lambda (level) (= (string-width (cadr level)) 1)) org-stat-heatmap-scale)
+               (equal (caar org-stat-heatmap-scale) 0)
+               (apply #'< (mapcar #'car org-stat-heatmap-scale)))
+    (user-error "Use single-column glyphs and at least two thresholds increasing from zero"))
+  (cl-mapcar (lambda (level face) (cons (car level) (org-stat--styled (cadr level) face)))
+             org-stat-heatmap-scale (org-stat--palette)))
+
+(defun org-stat--heat-background (face)
+  (let* ((color (if (symbolp face) (face-foreground face nil t) (plist-get face :foreground)))
+         (rgb (and color (color-name-to-rgb color))))
+    (if rgb (list :background color :foreground (if (color-dark-p rgb) "white" "black"))
+      (list :inherit face :inverse-video t))))
+
+(defun org-stat--cell (days index scale width)
+  (if (or (< index 0) (>= index (length days))) (insert (make-string width ?\s))
+    (let* ((day (aref days index))
+           (minutes (org-stat--day-minutes day))
+           (glyph (cdr (cl-find-if (lambda (level) (<= (car level) minutes)) scale :from-end t)))
+           (face (get-text-property 0 'face glyph)))
+      (if (or (zerop minutes) (< width 7))
+          (org-stat--day-link day (org-stat--center glyph width) face)
+        (let ((inner (- width 2)))
+          (insert " ")
+          (org-stat--day-link day (org-stat--center (org-stat--duration minutes) inner)
+                              (org-stat--heat-background face))
+          (insert " "))))))
+
+(defun org-stat--weekday (index)
+  (aref calendar-day-abbrev-array (mod (1+ index) 7)))
+
+(defun org-stat--calendar (days offset scale)
+  (let* ((label-width (max (string-width "Week of") (org-stat--label-width days)))
+         (available (- org-stat--width label-width 1))
+         (width (max 3 (min (or org-stat-heatmap-columns available) (/ available 7)))))
+    (insert org-stat--margin (org-stat--muted (string-pad "Week of" label-width)) " ")
+    (dotimes (i 7)
+      (insert (org-stat--styled (org-stat--center (org-stat--weekday i) width) 'org-stat-label)))
+    (cl-loop for index from (- offset) below (length days) by 7
+             for date = (+ (org-stat--day-date (aref days 0)) index)
+             for label = (string-pad (org-stat--row-date date) label-width)
+             do (insert "\n" org-stat--margin (org-stat--styled label 'org-stat-heading) " ")
+             (dotimes (i 7) (org-stat--cell days (+ index i) scale width)))
+    (insert "\n")))
+
+(defun org-stat--months (week count)
+  (insert org-stat--margin "     ")
+  (dotimes (i count)
+    (let* ((day (+ week (* i 7) 6))
+           (label (org-stat--date day "%b")))
+      (when (and (or (zerop i) (<= (cadr (calendar-gregorian-from-absolute day)) 7))
+                 (<= (+ i (string-width label)) count) (<= (current-column) (+ (length org-stat--margin) 5 i)))
+        (move-to-column (+ (length org-stat--margin) 5 i) t)
+        (insert (org-stat--styled label 'org-stat-label)))))
+  (insert "\n"))
+
+(defun org-stat--contributions (days offset scale)
+  (let ((width (max 1 (min org-stat-weeks-per-row (- org-stat--width 5))))
+        (start (org-stat--day-date (aref days 0))))
+    (cl-loop for first from (- offset) below (length days) by (* 7 width)
+             for count = (min width (ceiling (- (length days) first) 7))
+             do (org-stat--months (+ start first) count)
+             (dotimes (i 7)
+               (insert org-stat--margin (org-stat--styled (org-stat--weekday i) 'org-stat-label) "  ")
+               (dotimes (j count)
+                 (org-stat--cell days (+ first i (* 7 j)) scale 1))
+               (insert "\n")))))
+
+(defun org-stat--heatmap (days)
+  (let* ((scale (org-stat--heat-scale))
+         (start (org-stat--day-date (aref days 0)))
+         (offset (- start (org-stat--monday start))))
+    (org-stat--section 'heatmap (concat (org-stat--muted "less  ")
+                                        (mapconcat #'cdr scale " ") (org-stat--muted "  more")))
+    (if (> (length days) org-stat-compact-after)
+        (org-stat--contributions days offset scale)
+      (org-stat--calendar days offset scale))))
+
+(defun org-stat--time (minute midnight)
+  (if (= minute midnight) "24:00" (format-time-string "%R" (* 60 minute))))
+
+(defun org-stat--span-label (span midnight)
+  (string-join (list (org-stat--time (car span) midnight)
+                     (org-stat--time (cdr span) midnight))
+               (concat " " (car org-stat-timeline-glyphs) " ")))
+
+(defun org-stat--wall-minute (minute midnight)
+  (if (= minute midnight) (* 24 60)
+    (let ((time (decode-time (* minute 60))))
+      (+ (* 60 (decoded-time-hour time)) (decoded-time-minute time)))))
+
+(defun org-stat--line (day width)
+  "Draw DAY on a local wall-clock axis, keeping even short clocks visible."
+  (let ((end (org-stat--midnight (1+ (org-stat--day-date day))))
+        (line (make-vector width (org-stat--muted (cadr org-stat-timeline-glyphs)))))
+    (dolist (span (org-stat--day-spans day))
+      (let ((left (/ (* width (org-stat--wall-minute (car span) end)) (* 24 60)))
+            (right (ceiling (* width (org-stat--wall-minute (cdr span) end)) (* 24 60)))
+            (glyph (propertize (car org-stat-timeline-glyphs) 'face 'org-stat-active
+                               'help-echo (org-stat--span-label span end))))
+        (cl-loop for i from left below (max (1+ left) right) do (aset line i glyph))))
+    (mapconcat #'identity line "")))
+
+(defun org-stat--axis (width label-width)
+  (indent-to (+ (length org-stat--margin) label-width 3))
+  (dotimes (i 4)
+    (let ((size (- (/ (* (1+ i) width) 4) (/ (* i width) 4))))
+      (insert (org-stat--styled (string-pad (format "%02d" (* i 6)) size) 'org-stat-label))))
+  (insert (org-stat--styled "24" 'org-stat-label) "\n"))
+
+(defun org-stat--timeline-row (day width label-width)
+  (let ((minutes (org-stat--day-minutes day))
+        (label (org-stat--row-date (org-stat--day-date day))))
+    (insert org-stat--margin)
+    (org-stat--day-link day (string-pad label label-width) 'org-stat-heading)
+    (insert "  " (org-stat--muted "│") (org-stat--line day width) (org-stat--muted "│"))
+    (when (> minutes 0)
+      (insert (org-stat--styled (format "%7s" (org-stat--duration minutes)) 'org-stat-duration)))
+    (insert "\n")))
+
+(defun org-stat--sessions (day)
+  (let ((end (org-stat--midnight (1+ (org-stat--day-date day))))
+        (gap (org-stat--muted (concat "  " (cadr org-stat-timeline-glyphs) "  "))))
+    (insert "\n" org-stat--margin)
+    (dolist (span (org-stat--day-spans day))
+      (let ((label (org-stat--span-label span end)))
+        (when (> (current-column) (length org-stat--margin))
+          (insert (if (< (+ (current-column) (string-width gap) (string-width label))
+                         (org-stat--right-edge)) gap (concat "\n" org-stat--margin))))
+        (insert (org-stat--styled label 'org-stat-active))))
+    (insert "\n")))
+
+(defun org-stat--timeline (days)
+  (unless (cl-every (lambda (glyph) (= (string-width glyph) 1)) org-stat-timeline-glyphs)
+    (user-error "Timeline glyphs must each occupy one column"))
+  (let* ((label-width (org-stat--label-width days))
+         (available (- org-stat--width label-width 11))
+         (width (max 12 (min (or org-stat-timeline-width available) available))))
+    (org-stat--section 'timeline
+                       (concat (org-stat--styled (concat (car org-stat-timeline-glyphs) " active") 'org-stat-active)
+                               (org-stat--muted (concat "   " (cadr org-stat-timeline-glyphs) " gap"))))
+    (org-stat--axis width label-width)
+    (cl-loop for day across days
+             when (or org-stat-show-idle-days (<= (length days) 7) (org-stat--day-spans day))
+             do (org-stat--timeline-row day width label-width))
+    (when (and (= (length days) 1) (org-stat--day-spans (aref days 0)))
+      (org-stat--sessions (aref days 0)))))
+
+(defun org-stat--visit (button)
+  (let ((marker (button-get button 'task)))
+    (unless (marker-buffer marker) (user-error "Source closed; refresh with g"))
+    (org-goto-marker-or-bmk marker)
+    (org-fold-show-context 'agenda)))
+
+(defun org-stat-filter-tag (tag)
+  "Filter the entire dashboard by TAG, or clear the filter with nil."
+  (interactive
+   (let* ((tags (delete-dups (mapcan (lambda (task) (copy-sequence (org-stat--categories task)))
+                                     org-stat--all-tasks)))
+          (choice (completing-read "Tag (empty clears): " tags nil t)))
+     (list (unless (string-empty-p choice) choice))))
+  (setq org-stat--filter tag
+        org-stat--report (org-stat--summarize))
+  (org-stat--render))
+
+(defun org-stat--tag-button (button)
+  (let ((tag (button-get button 'org-stat-tag)))
+    (org-stat-filter-tag (unless (equal tag org-stat--filter) tag))))
+
+(defun org-stat--tag-link (tag)
+  (let ((active (equal tag org-stat--filter)))
+    (insert-text-button (concat "#" tag) 'org-stat-tag tag 'action #'org-stat--tag-button
+                        'face (if active 'org-stat-selected 'org-stat-tag)
+                        'help-echo (if active "Clear tag filter" "Filter dashboard by tag"))))
+
+(defun org-stat--duration-column (minutes)
+  (insert org-stat--margin
+          (org-stat--styled (format "%6s" (org-stat--duration minutes)) 'org-stat-duration)
+          (org-stat--muted "  │  ")))
+
+(defun org-stat--tag-bar (minutes total)
+  (let* ((share (format "%6d%%" (round (* minutes 100) total)))
+         (width (max 0 (- (org-stat--right-edge) (current-column) (length share))))
+         (active (round (* width minutes) total)))
+    (insert (org-stat--styled (make-string active (string-to-char (car org-stat-timeline-glyphs)))
+                              'org-stat-active)
+            (org-stat--muted (make-string (- width active) (string-to-char (cadr org-stat-timeline-glyphs))))
+            (org-stat--styled share 'org-stat-label) "\n")))
+
+(defun org-stat--tags (totals total)
+  (org-stat--section 'tags (org-stat--muted "Shared time counts once per tag"))
+  (let ((longest (cl-loop for (tag . _) in totals maximize (string-width tag))))
+    (pcase-dolist (`(,tag . ,minutes) totals)
+      (org-stat--duration-column minutes)
+      (let ((bar-start (+ (current-column) longest 3)))
+        (org-stat--tag-link tag)
+        (indent-to bar-start)
+        (org-stat--tag-bar minutes total)))))
+
+(defun org-stat--task-row (task)
+  (org-stat--duration-column (org-stat--task-minutes task))
+  (let* ((left (current-column))
+         (end (org-stat--right-edge))
+         (file (truncate-string-to-width (org-stat--task-file task) (max 2 (- end left 5)) nil nil "…"))
+         (right (- end (string-width file) 2))
+         (title (replace-regexp-in-string "[\t\n]+" " " (org-stat--task-title task)))
+         (tags (org-stat--task-tags task))
+         (tag-width (cl-loop for tag in tags sum (+ 2 (string-width tag))))
+         (inline (<= (+ left (string-width title) tag-width 1) right)))
+    (insert-text-button (truncate-string-to-width title (max 2 (- right left)) nil nil "…")
+                        'face 'org-stat-task 'help-echo title
+                        'task (org-stat--task-marker task) 'action #'org-stat--visit)
+    (when inline
+      (dolist (tag tags) (insert " ") (org-stat--tag-link tag)))
+    (indent-to (- end (string-width file)) 1)
+    (insert (propertize file 'face 'org-stat-muted 'help-echo (org-stat--task-file task)) "\n")
+    (when (and tags (not inline))
+      (dolist (tag tags)
+        (org-stat--wrap-before (concat "#" tag) left)
+        (org-stat--tag-link tag))
+      (insert "\n"))))
+
+(defun org-stat--tasks (rows total)
+  (org-stat--section 'tasks (org-stat--muted (number-to-string (length rows))))
+  (let ((overlap (- (cl-loop for row in rows sum (org-stat--task-minutes row)) total)))
+    (when (> overlap 0)
+      (insert org-stat--margin
+              (org-stat--muted (format "Overlap counted once in total: %s\n\n"
+                                       (org-stat--duration overlap))))))
+  (dolist (row rows) (org-stat--task-row row)))
+
+(defun org-stat--switch-tab (tab)
+  (setq org-stat--tab tab)
+  (org-stat--render))
+
+(defun org-stat-select-tab (number)
+  "Switch to tab NUMBER without rescanning agenda files."
+  (interactive (list (if (and (integerp last-command-event) (<= ?1 last-command-event ?5))
+                         (- last-command-event ?0)
+                       (read-number "Tab number: "))))
+  (unless (and (integerp number) (<= 1 number (length org-stat-tabs)))
+    (user-error "Unknown tab: %s" number))
+  (org-stat--switch-tab (car (nth (1- number) org-stat-tabs))))
+
+(defun org-stat--tab-button (button)
+  (org-stat--switch-tab (button-get button 'tab)))
+
+(defun org-stat--tabs ()
+  (insert "\n")
+  (cl-loop for (tab icon label) in org-stat-tabs for i from 1
+           for text = (format " %d %s %s " i icon label)
+           do (org-stat--wrap-before text)
+           (insert-text-button text 'tab tab 'action #'org-stat--tab-button
+                               'face (if (eq tab org-stat--tab) 'org-stat-selected 'org-stat-tab)))
+  (insert "\n\n"))
+
+(defun org-stat--insert-hints ()
+  (dolist (hint (if org-stat--back (append org-stat--hints '("b back")) org-stat--hints))
+    (org-stat--wrap-before hint)
+    (insert (org-stat--muted hint)))
+  (insert "\n"))
+
+(defun org-stat--header (total)
+  (pcase-let ((`(,unit ,start ,end) org-stat--view))
+    (insert org-stat--margin (org-stat--styled (capitalize (symbol-name unit)) 'org-stat-heading)
+            "   " (org-stat--date start))
+    (when (> (- end start) 1) (insert (org-stat--muted "  →  ") (org-stat--date (1- end))))
+    (insert (org-stat--muted "   │   ")
+            (org-stat--styled (concat "Total " (org-stat--duration total)) 'org-stat-duration) "\n")
+    (when org-stat--filter
+      (insert org-stat--margin)
+      (org-stat--tag-link org-stat--filter)
+      (insert (org-stat--muted "  ×  RET to clear\n")))
+    (when org-stat-show-hints (org-stat--insert-hints))))
+
+(defun org-stat--resize (window)
+  (when (and org-stat--report (/= org-stat--window-width (window-body-width window)))
+    (let ((line (line-number-at-pos)))
+      (org-stat--render window)
+      (forward-line (1- line)))))
+
+(defun org-stat--render (&optional window)
+  (setq org-stat--window-width (window-body-width window))
+  (let* ((space (max 0 (- org-stat--window-width (string-width (string-join org-stat--hints "  ")))))
+         (available (- org-stat--window-width (min space (* 2 org-stat-padding))))
+         (org-stat--width (min available (or org-stat-width available)))
+         (org-stat--margin (make-string (/ (- org-stat--window-width org-stat--width) 2) ?\s))
+         (days (org-stat--report-days org-stat--report))
+         (rows (org-stat--report-tasks org-stat--report))
+         (total (org-stat--report-total org-stat--report))
+         (inhibit-read-only t))
+    (erase-buffer)
+    (org-stat--tabs)
+    (org-stat--header total)
+    (when (zerop total) (insert "\n" org-stat--margin (org-stat--muted "No clocks in this period.\n")))
+    (dolist (tab (if (eq org-stat--tab 'all) (mapcar #'car org-stat-tabs) (list org-stat--tab)))
+      (pcase tab
+        ('heatmap (when (or (> (length days) 1) (eq org-stat--tab 'heatmap))
+                    (org-stat--heatmap days)))
+        ('timeline (when (or (<= (length days) 7) (> total 0) org-stat-show-idle-days)
+                     (org-stat--timeline days)))
+        ('tasks (when rows (org-stat--tasks rows total)))
+        ('tags (when rows (org-stat--tags (org-stat--report-tags org-stat--report) total)))))
+    (goto-char (point-min))))
+
+(defun org-stat--show (view &optional tab)
+  (setq org-stat--all-tasks (org-stat--read-tasks (nth 1 view) (nth 2 view)))
+  (unless (and (eq (car view) 'day) (eq (car org-stat--view) 'day))
+    (setq org-stat--back (and (eq (car view) 'day) org-stat--view
+                              (cons org-stat--tab org-stat--view))))
+  (setq org-stat--view view
+        org-stat--report (org-stat--summarize))
+  (org-stat--switch-tab (or tab org-stat--tab)))
+
+(defun org-stat--select (unit)
+  (org-stat--show
+   (pcase unit
+     ('day (org-stat--period 'day (org-time-string-to-absolute (org-read-date))))
+     ('range (org-stat--range
+              (org-time-string-to-absolute (org-read-date nil nil nil "Start date"))
+              (org-time-string-to-absolute (org-read-date nil nil nil "End date (inclusive)"))))
+     ('back (or (cdr org-stat--back) (user-error "No previous report")))
+     ('refresh org-stat--view)
+     ((pred integerp) (org-stat--shift org-stat--view unit))
+     (_ (org-stat--period unit (org-stat--today))))
+   (when (eq unit 'back) (car org-stat--back))))
+
+(defun org-stat-quit ()
+  "Leave the dashboard and restore the layout from before it opened."
+  (interactive)
+  (let ((windows org-stat--windows))
+    (setq org-stat--windows nil)
+    (quit-window)
+    (when (and windows (eq (selected-frame) (window-configuration-frame windows)))
+      (set-window-configuration windows))))
+
+(defvar-keymap org-stat-mode-map
+  :parent special-mode-map
+  "TAB" #'forward-button "<backtab>" #'backward-button)
+
+(dolist (key '("f" "у")) (keymap-set org-stat-mode-map key #'org-stat-filter-tag))
+(dolist (key '("q" "й")) (keymap-set org-stat-mode-map key #'org-stat-quit))
+
+(dotimes (i 5)
+  (keymap-set org-stat-mode-map (number-to-string (1+ i)) #'org-stat-select-tab))
+
+(dolist (binding '(("d" "п" day) ("w" "ц" week) ("m" "ь" month) ("y" "щ" year)
+                   ("r" "ы" range) ("[" "х" -1) ("]" "ъ" 1) ("g" "е" refresh) ("b" "и" back)))
+  (let* ((unit (nth 2 binding))
+         (command (lambda () (interactive) (org-stat--select unit))))
+    (keymap-set org-stat-mode-map (car binding) command)
+    (keymap-set org-stat-mode-map (cadr binding) command)))
+
+(define-derived-mode org-stat-mode special-mode "Org Stat"
+  "Browse clocked time across agenda files."
+  (unless (assq 'tags org-stat-tabs)
+    (setq-local org-stat-tabs (append org-stat-tabs (list org-stat--tags-tab))))
+  (unless (equal (sort (mapcar #'car org-stat-tabs) #'string-lessp) '(all heatmap tags tasks timeline))
+    (user-error "Include all, heatmap, timeline, tasks and tags exactly once in org-stat-tabs"))
+  (setq org-stat--tab org-stat-default-tab)
+  (add-hook 'window-size-change-functions #'org-stat--resize nil t)
+  (setq-local indent-tabs-mode nil)
+  (setq-local truncate-lines t))
+
+(defun org-stat ()
+  "Open the clock dashboard for `org-stat-default-period'."
+  (interactive)
+  (let ((windows (if (derived-mode-p 'org-stat-mode) org-stat--windows
+                   (current-window-configuration)))
+        (unit org-stat-default-period) (today (org-stat--today)))
+    (pop-to-buffer "*Org Stat*" '(display-buffer-full-frame))
+    (org-stat-mode)
+    (setq org-stat--windows windows)
+    (org-stat--show
+     (if (integerp unit) (org-stat--period unit (1- today))
+       (org-stat--shift (org-stat--period unit today) -1)))))
+
+(provide 'org-stat)

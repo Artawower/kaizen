@@ -19,6 +19,15 @@ vim.opt.updatetime = 300
 vim.opt.undofile = true
 vim.opt.autoread = true
 
+-- Fold methods
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldtext = ""
+vim.opt.foldcolumn = "1"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.fillchars = { fold = " ", foldopen = "", foldclose = "", foldsep = " " }
+
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
   group = vim.api.nvim_create_augroup("AutoReloadExternalFiles", { clear = true }),
   callback = function()

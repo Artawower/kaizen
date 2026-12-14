@@ -5057,6 +5057,38 @@ Automatically creates parent directories if needed."
               org-agenda-prefix-format))
 #+END_SRC
 
+** Org clock statistics
+#+BEGIN_SRC emacs-lisp :results silent
+(require 'org-stat (expand-file-name "org-stat.el" user-emacs-directory))
+(setq org-stat-directory my/agenda-dir)
+#+END_SRC
+
+=M-x org-stat= opens the last complete week. Set =org-stat-default-period=
+to =day=, =week=, =month=, =year= or a positive number of days ending yesterday.
+Use =w=, =m=, =y= for the current period, =d= to pick a day, =r= for an inclusive
+range and =[= / =]= to move between periods. Press =1= for All, =2= for
+Heatmap, =3= for Timeline, =4= for Tasks or =5= for Tags. Use =TAB= then =RET=
+to open a tab, day or task. Return from a day with =b= and refresh with =g=.
+
+Press =f= or activate a tag to filter the whole report. Activate the selected
+tag again to clear it. Tags follow Org inheritance unless =org-stat-local-tags-only=
+is enabled. Each tag counts overlapping minutes once. A task with two tags
+contributes its full time to both, so percentages can add up to more than 100%.
+
+=M-x customize-group RET org-stat= controls the default tab, date formats,
+glyphs, chart widths, hints and faces. The dashboard is centered at up to 96
+columns (=org-stat-width=, nil for full width), with =org-stat-padding= on each
+side where space permits. Set the minute thresholds and compact glyphs in
+=org-stat-heatmap-scale=. The time cell background runs from =org-stat-empty= to
+=org-stat-hot=, which inherit the theme's shadow and string colors by default.
+Refresh after a theme change to recompute intermediate colors.
+
+The timeline shows local time from midnight to midnight. Select a day for
+exact session times. Periods longer than a week omit idle rows by default.
+
+The total counts overlapping minutes once. Each task keeps its own time.
+Only a clock running in this Emacs session contributes unfinished time.
+
 ** Visit org agenda files
 #+BEGIN_SRC emacs-lisp :results silent
 (defun my/open-agenda-file ()

@@ -445,4 +445,11 @@ bento_api.register_action("lock", {
 })
 bento_api.set_default_action("open")
 
+-- Folding for md/org
+vim.pack.add({
+  "https://github.com/chrisgrieser/nvim-origami",
+})
+
+require("origami").setup({})
+
 -- Developer tools: plugin viewer, compile mode, database UI --------------

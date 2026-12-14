@@ -662,6 +662,16 @@ A selection that is not a match of the active search starts a new search."
 (with-eval-after-load 'consult-org
   (helixel-define-key 'normal (kbd "SPC a l") #'consult-org-agenda))
 
+(with-eval-after-load 'org-stat
+  (add-hook 'org-stat-mode-hook
+            (lambda ()
+              (unless helixel-global-mode
+                (let ((helixel-global-mode t))
+                  (helixel-mode-maybe-activate)
+                  (helixel--refresh-overriding-maps)))))
+  (dolist (key '("1" "2" "3" "4" "5" "[" "]" "f" "у"))
+    (helixel-define-key 'motion key (keymap-lookup org-stat-mode-map key) 'org-stat-mode)))
+
 (with-eval-after-load 'orgtick
   (helixel-define-key 'normal (kbd "SPC a w") #'orgtick-increase-or-create)
   (helixel-define-key 'normal (kbd "SPC a W") #'orgtick-find))
@@ -694,8 +704,8 @@ A selection that is not a match of the active search starts a new search."
   (helixel-define-key 'normal (kbd "z M") #'husky-fold-close-all)
   (helixel-define-key 'normal (kbd fold-prev) #'husky-fold-previous))
 
-;; Keep startup exactly like in the working version.
-(helixel-mode)
+(unless helixel-global-mode
+  (helixel-mode))
 
 ;; `helixel-mode' init may re-attach SPC to its own space-map — re-assert the
 ;; kaizen leader as the last thing so "SPC …" keeps flowing into
