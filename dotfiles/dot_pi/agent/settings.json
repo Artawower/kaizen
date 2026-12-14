@@ -4,24 +4,17 @@
   "quietStartup": "header",
   "externalEditor": "emacsclient -nw",
   "enableSkillCommands": true,
-  "enabledModels": [
-    "claude-bridge/*",
-    "openai-codex/*"
-  ],
+  "enabledModels": ["claude-bridge/*", "openai-codex/*"],
   "tuiMode": "fullscreen",
   "packages": [
     {
       "source": "npm:@estebanforge/pi-antigravity-bridge",
-      "extensions": [
-        "-index.ts"
-      ]
+      "extensions": ["-index.ts"]
     },
     "npm:@sherif-fanous/pi-catppuccin",
     {
       "source": "npm:@thesethrose/pi-zai-provider",
-      "extensions": [
-        "-index.ts"
-      ]
+      "extensions": ["-index.ts"]
     },
     {
       "source": "npm:pi-alibaba-models",
@@ -34,31 +27,22 @@
     "npm:pi-claude-bridge",
     {
       "source": "npm:pi-opencode-bridge",
-      "extensions": [
-        "-index.ts"
-      ]
+      "extensions": ["-index.ts"]
     },
     "git:github.com/Artawower/pi-servitors",
     {
       "source": "npm:pi-lens",
-      "extensions": [
-        "+index.ts"
-      ],
-      "skills": [
-        "+skills/ast-grep/SKILL.md",
-        "+skills/lsp-navigation/SKILL.md"
-      ]
+      "extensions": ["+index.ts"],
+      "skills": ["+skills/ast-grep/SKILL.md", "+skills/lsp-navigation/SKILL.md"]
     },
     "npm:pi-secret-guard",
     "npm:pi-notify",
     "npm:pi-session-switch",
-    "npm:pi-jj-auto",
+    { "source": "npm:pi-jj-auto", "extensions": "-index.ts" },
     "npm:pi-prompt-template-model",
     {
       "source": "npm:@dietrichgebert/ponytail",
-      "skills": [
-        "!skills/ponytail/SKILL.md"
-      ]
+      "skills": ["!skills/ponytail/SKILL.md"]
     },
     "npm:@tomooshi/condensed-milk-pi",
     "npm:billion-context",
@@ -78,9 +62,7 @@
   "autocompleteMaxVisible": 3,
   "theme": "catppuccin-latte/catppuccin-mocha",
   "servitors": {
-    "extensions": [
-      "npm:@tian.zuo/pi-antigravity"
-    ]
+    "extensions": ["npm:@tian.zuo/pi-antigravity"]
   },
   "lastChangelogVersion": "1.4.0",
   "extensionChangelogVersions": {
