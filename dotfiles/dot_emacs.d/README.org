@@ -5070,6 +5070,11 @@ range and =[= / =]= to move between periods. Press =1= for All, =2= for
 Heatmap, =3= for Timeline, =4= for Tasks or =5= for Tags. Use =TAB= then =RET=
 to open a tab, day or task. Return from a day with =b= and refresh with =g=.
 
+Timeline alone shows the current Org clock or Pomodoro above the daily rows,
+independent of the selected period and tag. The clock updates every second;
+press =RET= on its task to visit it. Set =org-stat-clock-width= to adjust the
+width or =nil= to hide the clock.
+
 Press =f= or activate a tag to filter the whole report. Press =x= or activate the
 selected tag again to clear it. Tags follow Org inheritance unless
 =org-stat-local-tags-only= is enabled. Each tag counts overlapping minutes
@@ -5114,20 +5119,6 @@ Only a clock running in this Emacs session contributes unfinished time.
         org-pomodoro-ticking-sound-states '(:pomodoro :overtime)
         org-pomodoro-audio-player "afplay"
         org-pomodoro-ticking-sound-args "-v 0.5"))
-
-(defun my/org-pomodoro-status ()
-  (interactive)
-  (if (memq (bound-and-true-p org-pomodoro-state)
-            '(:pomodoro :overtime))
-      (let* ((remaining (ceiling (org-pomodoro-remaining-seconds)))
-             (elapsed (- (* org-pomodoro-length 60) remaining))
-             (overtime (eq org-pomodoro-state :overtime))
-             (seconds (abs remaining)))
-        (message "🍅 %02d:%02d elapsed | %02d:%02d %s"
-                 (/ elapsed 60) (% elapsed 60)
-                 (/ seconds 60) (% seconds 60)
-                 (if overtime "overtime" "remaining")))
-    (message "No active pomodoro")))
 
 (defun my/org-pomodoro-finish-and-done ()
   "Finish the current pomodoro and mark its task as DONE."
@@ -5292,7 +5283,6 @@ Use value from effort for pomodoro timers
   :bind (("C-c o a" . org-menu)))
 #+END_SRC
 
-
 ** Images in terminal frames
 #+BEGIN_SRC emacs-lisp
 (use-package kitty-graphics
@@ -5364,11 +5354,15 @@ Use value from effort for pomodoro timers
   (org-modern-timestamp nil)
   (org-modern-block-name nil)
   (org-modern-table nil)
-  (org-modern-priority-faces
-   `((?A :inherit error :weight bold)
-     (?B :inherit warning :weight bold)
-     (?C :inherit success)
-     (?D :inherit font-lock-comment-face)))
+    (org-modern-priority-faces
+   '((?A . (:inherit font-lock-builtin-face :inverse-video t))
+     (?B . (:inherit font-lock-constant-face :inverse-video t))
+     (?C . (:inherit font-lock-preprocessor-face :inverse-video t))
+     (?D . (:inherit font-lock-doc-markup-face :inverse-video t))
+     (?E . (:inherit font-lock-string-face :inverse-video t))))
+
+
+  
 
   ;; (org-modern-priority
   ;;  '((?A . "󰈸")

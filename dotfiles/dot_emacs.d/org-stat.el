@@ -66,6 +66,10 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
   "Maximum timeline width, or nil to fill the dashboard."
   :type '(choice (const :tag "Automatic" nil) natnum))
 
+(defcustom org-stat-clock-width 54
+  "Maximum width of the live clock on Timeline, or nil to hide it."
+  :type '(choice (const :tag "Hidden" nil) natnum))
+
 (defcustom org-stat-timeline-glyphs '("━" "┄")
   "Single-column glyphs for clocked time and gaps."
   :type '(list (string :tag "Active") (string :tag "Gap")))
@@ -112,6 +116,8 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
 (defconst org-stat--untagged "[untagged]")
 (defconst org-stat--hints '("d day" "w week" "m month" "y year" "r range" "[ ] move"
                            "f tag" "g refresh" "q quit"))
+(defvar-local org-stat--clock-region nil)
+(defvar-local org-stat--clock-timer nil)
 (defvar-local org-stat--windows nil)
 (defvar-local org-stat--filter nil)
 (defvar-local org-stat--all-tasks nil)
@@ -539,13 +545,15 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
           (org-stat--styled (format "%6s" (org-stat--duration minutes)) 'org-stat-duration)
           (org-stat--muted "  │  ")))
 
+(defun org-stat--progress (elapsed total width face)
+  (let ((filled (min width (round (* width elapsed) (max 1 total)))))
+    (concat (org-stat--styled (make-string filled (string-to-char (car org-stat-timeline-glyphs))) face)
+            (org-stat--muted (make-string (- width filled) (string-to-char (cadr org-stat-timeline-glyphs)))))))
+
 (defun org-stat--tag-bar (minutes total)
   (let* ((share (format "%6d%%" (round (* minutes 100) total)))
-         (width (max 0 (- (org-stat--right-edge) (current-column) (length share))))
-         (active (round (* width minutes) total)))
-    (insert (org-stat--styled (make-string active (string-to-char (car org-stat-timeline-glyphs)))
-                              'org-stat-active)
-            (org-stat--muted (make-string (- width active) (string-to-char (cadr org-stat-timeline-glyphs))))
+         (width (max 0 (- (org-stat--right-edge) (current-column) (length share)))))
+    (insert (org-stat--progress minutes total width 'org-stat-active)
             (org-stat--styled share 'org-stat-label) "\n")))
 
 (defun org-stat--tags (totals total)
@@ -589,6 +597,83 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
               (org-stat--muted (format "Overlap counted once in total: %s\n\n"
                                        (org-stat--duration overlap))))))
   (dolist (row rows) (org-stat--task-row row)))
+
+(defvar org-pomodoro-state)
+(declare-function org-pomodoro-remaining-seconds "ext:org-pomodoro")
+
+(defconst org-stat--phases
+  '((:pomodoro "FOCUS" org-stat-active org-pomodoro-length)
+    (:overtime "OVERTIME" warning org-pomodoro-length)
+    (:short-break "SHORT BREAK" org-stat-duration org-pomodoro-short-break-length)
+    (:long-break "LONG BREAK" org-stat-duration org-pomodoro-long-break-length)))
+
+(defun org-stat--pomodoro (phase width)
+  (pcase-let* ((`(,state ,label ,face ,duration) phase)
+               (target (* 60 (symbol-value duration)))
+               (left (ceiling (org-pomodoro-remaining-seconds)))
+               (elapsed (max 0 (- target left)))
+               (time (if (eq state :overtime)
+                         (format-seconds "+%02m:%02s" (max 0 (- left)))
+                       (format-seconds "%02m:%02s left" (max 0 left)))))
+    (list (org-stat--styled (concat "◉ " label "   " time) face)
+          (org-stat--progress elapsed target width face)
+          (org-stat--muted (concat (format-seconds "%02m:%02s elapsed" elapsed)
+                                   "   ·   " (format-seconds "%02m:%02s target" target))))))
+
+(defun org-stat--visit-clock (_button)
+  (unless (org-clocking-p) (user-error "No active Org clock"))
+  (org-clock-goto))
+
+(defun org-stat--clock-lines (width)
+  (let* ((phase (and (fboundp 'org-pomodoro-remaining-seconds)
+                     (assq (bound-and-true-p org-pomodoro-state) org-stat--phases)))
+         (running (org-clocking-p))
+         (lines (cond (phase (org-stat--pomodoro phase width))
+                      (running
+                       (let ((elapsed (max 0 (floor (float-time (time-since org-clock-start-time))))))
+                         (list (org-stat--styled (format-seconds "◉ CLOCK   %02h:%02m:%02s elapsed" elapsed)
+                                                 'org-stat-tag)))))))
+    (when (and running org-clock-heading)
+      (push (buttonize (substring-no-properties org-clock-heading) #'org-stat--visit-clock) lines))
+    lines))
+
+(defun org-stat--clock-text ()
+  "Center the live session independently of the historical report."
+  (if-let* ((width (and org-stat-clock-width (min org-stat-clock-width org-stat--window-width)))
+            (lines (org-stat--clock-lines width)))
+      (concat "\n" (mapconcat
+                    (lambda (line)
+                      (let* ((text (truncate-string-to-width line width nil nil "…"))
+                             (indent (/ (- org-stat--window-width (string-width text)) 2)))
+                        (concat (make-string indent ?\s) text "\n")))
+                    lines ""))
+    ""))
+
+(defun org-stat--stop-clock-timer ()
+  (when org-stat--clock-timer
+    (cancel-timer org-stat--clock-timer)
+    (setq org-stat--clock-timer nil)))
+
+(defun org-stat--tick (buffer)
+  (with-current-buffer buffer
+    (if (not (get-buffer-window buffer 'visible)) (org-stat--stop-clock-timer)
+      (pcase-let ((`(,start . ,end) org-stat--clock-region)
+                  (text (org-stat--clock-text))
+                  (inhibit-read-only t))
+        (unless (equal text (buffer-substring-no-properties start end))
+          (let ((offset (and (<= start (point) end) (- (point) start))))
+            (save-excursion
+              (goto-char start)
+              (delete-region start end)
+              (insert text)
+              (setcdr org-stat--clock-region (point)))
+            (when offset (goto-char (+ start (min offset (length text)))))))))))
+
+(defun org-stat--sync-clock (&optional _window)
+  (if (and org-stat--clock-region (get-buffer-window (current-buffer) 'visible))
+      (unless org-stat--clock-timer
+        (setq org-stat--clock-timer (run-at-time 1 1 #'org-stat--tick (current-buffer))))
+    (org-stat--stop-clock-timer)))
 
 (defun org-stat--switch-tab (tab)
   (setq org-stat--tab tab)
@@ -653,6 +738,12 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
     (erase-buffer)
     (org-stat--tabs)
     (org-stat--header total)
+    (setq org-stat--clock-region
+          (when (and (eq org-stat--tab 'timeline) org-stat-clock-width)
+            (let ((start (point)))
+              (insert (org-stat--clock-text))
+              (cons start (point)))))
+    (org-stat--sync-clock)
     (when (zerop total) (insert "\n" org-stat--margin (org-stat--muted "No clocks in this period.\n")))
     (dolist (tab (if (eq org-stat--tab 'all) (mapcar #'car org-stat-tabs) (list org-stat--tab)))
       (pcase tab
@@ -691,6 +782,7 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
   (interactive)
   (let ((windows org-stat--windows))
     (setq org-stat--windows nil)
+    (org-stat--stop-clock-timer)
     (quit-window)
     (when (and windows (eq (selected-frame) (window-configuration-frame windows)))
       (set-window-configuration windows))))
@@ -720,6 +812,9 @@ Colors interpolate between the `org-stat-empty' and `org-stat-hot' faces."
   (unless (equal (sort (mapcar #'car org-stat-tabs) #'string-lessp) '(all heatmap tags tasks timeline))
     (user-error "Include all, heatmap, timeline, tasks and tags exactly once in org-stat-tabs"))
   (setq org-stat--tab org-stat-default-tab)
+  (add-hook 'kill-buffer-hook #'org-stat--stop-clock-timer nil t)
+  (add-hook 'change-major-mode-hook #'org-stat--stop-clock-timer nil t)
+  (add-hook 'window-buffer-change-functions #'org-stat--sync-clock nil t)
   (add-hook 'window-size-change-functions #'org-stat--resize nil t)
   (setq-local indent-tabs-mode nil)
   (setq-local truncate-lines t))

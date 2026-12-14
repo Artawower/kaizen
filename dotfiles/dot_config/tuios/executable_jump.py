@@ -22,8 +22,10 @@ BADGES = {
 
 
 def tuios(*args):
-    out = subprocess.check_output(["tuios", *args], text=True)
-    return json.loads(out) if "--json" in args else None
+    res = subprocess.run(["tuios", *args], capture_output=True, text=True)
+    if res.returncode != 0:
+        return [] if "--json" in args else None
+    return json.loads(res.stdout) if "--json" in args and res.stdout.strip() else None
 
 
 def load_mru() -> dict[str, int]:
@@ -98,12 +100,15 @@ def load():
     cur = os.environ.get("TUIOS_SESSION", "")
     now = int(time.time())
     mru = load_mru()
-    last_map = {s["name"]: s.get("last_active", 0) for s in tuios("ls", "--json")}
-    panes = [
-        p
-        for p in tuios("list-windows", "--all", "--json")["panes"]
-        if p.get("workspace", 0) < 1000
-    ]
+    sessions_data = tuios("ls", "--json") or []
+    wins_data = tuios("list-windows", "--all", "--json")
+    raw_panes = wins_data.get("panes", []) if isinstance(wins_data, dict) else []
+    last_map = {
+        s["name"]: s.get("last_active", 0)
+        for s in sessions_data
+        if isinstance(s, dict) and s.get("name")
+    }
+    panes = [p for p in raw_panes if p.get("workspace", 0) < 1000]
 
     by_session: dict[str, list[dict]] = {}
     for idx, p in enumerate(panes):

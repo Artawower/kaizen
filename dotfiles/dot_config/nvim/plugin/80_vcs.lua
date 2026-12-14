@@ -228,3 +228,7 @@ require("octo").setup({
     },
   },
 })
+
+vim.pack.add({
+  "https://github.com/martindur/zdiff.nvim",
+})
