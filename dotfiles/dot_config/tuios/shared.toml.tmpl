@@ -396,14 +396,14 @@ description = "Arrange panes in a tiled grid"
 name = "jump"
 key = "{{ $layer }}+n"
 type = "shell"
-command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- nu -n ~/.config/tuios/jump.nu'
+command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- ~/.config/tuios/jump.py'
 description = "Jump to a workspace or pane by letter"
 
 [[keybindings.command]]
 name = "jump-ru"
 key = "{{ $layer }}+о"
 type = "shell"
-command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- nu -n ~/.config/tuios/jump.nu'
+command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- ~/.config/tuios/jump.py'
 description = "Jump to a workspace or pane by letter"
 
 [hooks]
