@@ -5449,7 +5449,15 @@ Use value from effort for pomodoro timers
   (org-node-cache-mode 1)
   (org-node-roam-accelerator-mode 1)
   (org-node-complete-at-point-mode)
-
+  
+  
+  (setq org-node-seq-defs
+        (list
+         (org-node-seq-def-on-filepath-sort-by-basename
+          "d" "Dailies"
+          (expand-file-name "daily/" org-directory)
+          nil t)))
+  
   (setq org-node-affixation-fn
         (defun my/org-node-prefix-with-tag (node title)
           (list title
@@ -5458,8 +5466,13 @@ Use value from effort for pomodoro timers
                               'face `(:foreground ,my/org-tag-color :weight bold :slant italic)))
                 nil))))
 #+END_SRC
-
-
+*** Quick jump to today note
+#+BEGIN_SRC emacs-lisp :results silent
+(defun my/daily-note ()
+  "Quickly jump to today dayli note"
+  (interactive)
+  (org-node-seq-goto "d" (format-time-string "%Y-%m-%d")))
+#+END_SRC
 ** Orgnote. Roam publisher for second brain project
 My own package for publish roam files
 #+BEGIN_SRC emacs-lisp
