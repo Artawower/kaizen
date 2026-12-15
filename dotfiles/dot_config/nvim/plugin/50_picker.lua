@@ -171,6 +171,13 @@ end, {
   desc = "Search project",
 })
 
+-- Undo history
+map({ "n", "x" }, "<leader>vt", function()
+  Snacks.picker.undo()
+end, {
+  desc = "Undo history with diff",
+})
+
 -- Buffers
 map({ "n", "x" }, "<leader>bb", function()
   Snacks.picker.buffers()
