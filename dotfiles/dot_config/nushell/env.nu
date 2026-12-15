@@ -9,6 +9,14 @@ $env.LS_COLORS = "rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;
 $env.PIG_USE_PI_DIRS = "1"
 
 if (sys host | get name) == "Darwin" {
+    if "XDG_RUNTIME_DIR" not-in $env {
+        let runtime_dir = ($env.HOME | path join ".local/run")
+        if not ($runtime_dir | path exists) {
+            mkdir $runtime_dir
+            ^chmod 700 $runtime_dir
+        }
+        $env.XDG_RUNTIME_DIR = $runtime_dir
+    }
     if "EMACS_SOCKET_NAME" not-in $env {
         $env.EMACS_SOCKET_NAME = $"/tmp/emacs(^id -u | str trim)/server"
     }
