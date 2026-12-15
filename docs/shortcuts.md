@@ -38,7 +38,7 @@ Known conflicts requiring per-app rebind:
 
 ## Tiling / WM
 
-Handled by: **Yabai / Rift** (macOS), **Niri / MangoWM** (Linux).
+Handled by: **Rift** (macOS), **Niri / MangoWM** (Linux).
 
 | Action                | QWERTY        | Colemak       |
 | --------------------- | ------------- | ------------- |

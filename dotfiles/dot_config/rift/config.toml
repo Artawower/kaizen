@@ -365,6 +365,7 @@ resize = "Ctrl + Meta + Alt + Shift"
 # -----------------------------------------------------------------------------
 "Alt + Shift + Enter" = { exec = ["sh", "-c", "open -na Ghostty.app"] }
 "Ctrl + Alt + Shift + Enter" = { exec = ["sh", "-c", "open -na Ghostty.app"] }
+"Meta + Alt + Enter" = { exec = ["sh", "-c", "open -a kitty.app"] }
 
 "Meta + Alt + F" = { exec = ["sh", "-c", "open -a Firefox.app"] }
 "Meta + Alt + W" = { exec = ["sh", "-c", "open -na Firefox.app"] }

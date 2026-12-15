@@ -51,14 +51,6 @@ def hs [] {
 }
 
 if (sys host | get name) == "Darwin" {
-    def yabai-apps [] { yabai -m query --windows | from json | get app }
-    def yabai-titles [] { yabai -m query --windows | from json | get title }
-    def displays [] {
-        let host = (sys host | get hostname)
-        let fqdn = if ($host | str contains ".") { $host } else { $"($host).local" }
-        ^bash ($env.HOME | path join ".config/yabai/layouts" $fqdn "desktop.sh")
-    }
-    alias preserve-displays = bash ~/.config/yabai/restore-script.sh
     alias bu = brew update
 }
 

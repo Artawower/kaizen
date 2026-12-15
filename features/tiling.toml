@@ -78,6 +78,7 @@ dnf = [
 
 [yabai]
 description = "yabai tiling WM for macOS"
+archive = true
 dotfiles = [
   "dotfiles/dot_config/yabai",
   "dotfiles/dot_config/skhd",

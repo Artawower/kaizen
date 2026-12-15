@@ -86,7 +86,7 @@
 |----------|------|-------------|
 | `prefix.editor` | `space` | Editor leader key (Helix space mode) |
 | `prefix.multiplexer` | `CTRL + b` | Terminal multiplexer prefix (TUIOS; see [migration](tuios.md)) |
-| `prefix.wm` | `Caps` | Tiling WM modifier key (Yabai / Rift / Niri / MangoWM) |
+| `prefix.wm` | `Caps` | Tiling WM modifier key (Rift / Niri / MangoWM) |
 
 ## Projects
 
