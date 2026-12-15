@@ -9,8 +9,6 @@ alias o = opencode
 alias e = emacsclient -a "" -c -n
 alias em = emacs-terminal
 
-alias g = gitu
-alias п = gitu
 alias ju = jjui
 alias jb = python3 ~/.config/scripts/jj-bisect.py
 alias ch = chezmoi
