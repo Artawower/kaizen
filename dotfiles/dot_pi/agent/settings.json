@@ -12,7 +12,7 @@
       "extensions": ["-index.ts"]
     },
     "npm:@tmustier/pi-usage-extension",
-    "npm:@narumitw/pi-usage",
+    "npm:@fenlyin/pi-subscription-usage",
     "npm:@sherif-fanous/pi-catppuccin",
     "-builtin:usage",
     {

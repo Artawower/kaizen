@@ -369,3 +369,30 @@ end, {
 vim.api.nvim_create_user_command("Tasks", function()
   require("kaizen.run").tasks()
 end, {})
+
+
+-- Python
+vim.api.nvim_create_autocmd("PackChanged", {
+  callback = function(ev)
+    local name, kind = ev.data.spec.name, ev.data.kind
+    if name == "sniprun" and (kind == "install" or kind == "update") then
+      vim.system({ "bash", "./install.sh" }, { cwd = ev.data.path }):wait()
+    end
+  end,
+})
+
+vim.pack.add({
+  { src = "https://github.com/michaelb/sniprun" },
+})
+
+require("sniprun").setup({
+  selected_interpreters = { "Python3_fifo" },
+  repl_enable = { "Python3_fifo" },
+  display = { "VirtualText" },
+  live_mode_toggle = "enable",
+  live_display = { "VirtualText" },
+  display_options = {
+    virtual_text_clear_on_cursor_moved = false,
+    notification_timeout = 5,
+  },
+})
