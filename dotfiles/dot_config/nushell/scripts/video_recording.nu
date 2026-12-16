@@ -36,7 +36,7 @@ def set-ghostty-font-size [size] {
     | str replace --regex --multiline '^font-size\s*=.*$' $"font-size = ($size)"
     | save --force $config
 
-    ^pkill -USR2 -x ghostty
+    do -i { ^pkill -USR2 -a -x ghostty }
 }
 
 def emacs-font-height [] {
