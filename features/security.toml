@@ -1,0 +1,4 @@
+[sandboxing]
+taps = ["docker/tap"]
+tags = ["ai", "docker"]
+brew = ["docker/tap/sbx"]
