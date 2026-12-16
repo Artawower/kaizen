@@ -1,4 +1,5 @@
 const RECORDING_FONT_SIZE = 26
+const RECORDING_GAPS = [50 4 52 4]
 const GHOSTTY_CONFIG = "~/.config/ghostty/config"
 
 const CAVA_MARGIN_BOTTOM = 96
@@ -78,8 +79,7 @@ export def main [] {
     let recording = ($state_file | path exists)
 
     if not $recording {
-        if not (rift config set-outer-gaps 50 16 80 16) { return }
-        if not (rift load-layout ("~/.config/rift/layouts/recording.ron" | path expand)) { return }
+        if not (rift config set-outer-gaps ...$RECORDING_GAPS) { return }
 
         let state = {
             ghostty_font_size: (ghostty-font-size)

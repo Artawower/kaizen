@@ -88,6 +88,12 @@ Snacks.setup({
           "target",
         },
       },
+      explorer = {
+        layout = {
+          preset = "sidebar",
+          preview = "main",
+        },
+      },
     },
     layout = {
       preset = "ivy",
@@ -97,6 +103,7 @@ Snacks.setup({
         height = 0.35,
       },
     },
+    main = { current = true },
     win = {
       input = {
         keys = {
@@ -358,6 +365,11 @@ map("n", "<leader>of", function()
 end, {
   desc = "Explorer",
 })
+
+map({ "n", "x" }, "<leader>oF", function()
+  Snacks.explorer({ cwd = vim.fn.expand("%:p:h") ~= "" and vim.fn.expand("%:p:h") or vim.fn.getcwd() })
+end, { desc = 'Explorer' })
+
 
 -- Scratch note
 -- vim.keymap.set({ "n", "x" }, "<leader>L", function()
