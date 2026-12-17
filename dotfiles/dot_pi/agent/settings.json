@@ -76,7 +76,9 @@
     "npm:@soleone/pi-tasks",
     "npm:pi-md-export",
     "git:github.com/MasuRii/pi-tool-display",
-    "npm:pi-sandbox"
+    "npm:pi-sandbox",
+    "npm:pi-rtk-optimizer",
+    "npm:@heyhuynhgiabuu/pi-pretty",
   ],
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.1-sol",
