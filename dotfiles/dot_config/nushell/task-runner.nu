@@ -72,3 +72,5 @@ def --wrapped trun [task?: string@"nu-complete trun tasks", ...args: string] {
     let selected = ($tasks | get $index)
     ^run $"($selected.source):($selected.name)" ...$args
 }
+
+alias t = trun;
