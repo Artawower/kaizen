@@ -1,4 +1,5 @@
 const RECORDING_FONT_SIZE = 26
+const RECORDING_BLUR_RADIUS = 0
 const RECORDING_GAPS = [50 4 52 4]
 const GHOSTTY_CONFIG = "~/.config/ghostty/config"
 
@@ -36,6 +37,28 @@ def set-ghostty-font-size [size] {
     open --raw $config
     | str replace --regex --multiline '^font-size\s*=.*$' $"font-size = ($size)"
     | save --force $config
+
+    do -i { ^pkill -USR2 -a -x ghostty }
+}
+
+def ghostty-blur-radius [] {
+    open --raw ($GHOSTTY_CONFIG | path expand)
+    | lines
+    | parse --regex '^background-blur-radius\s*=\s*(?<blur>\S+)'
+    | get -o 0.blur
+}
+
+def set-ghostty-blur-radius [blur] {
+    let config = ($GHOSTTY_CONFIG | path expand)
+    let content = (open --raw $config)
+
+    let updated = if ($content | lines | any {|line| $line =~ '^background-blur-radius\s*=' }) {
+        $content | str replace --regex --multiline '^background-blur-radius\s*=.*$' $"background-blur-radius = ($blur)"
+    } else {
+        $"($content)\nbackground-blur-radius = ($blur)\n"
+    }
+
+    $updated | save --force $config
 
     do -i { ^pkill -USR2 -a -x ghostty }
 }
@@ -83,6 +106,7 @@ export def main [] {
 
         let state = {
             ghostty_font_size: (ghostty-font-size)
+            ghostty_blur_radius: (ghostty-blur-radius)
             emacs_font_height: (emacs-font-height)
             cava_pid: (start-cava-panel)
         }
@@ -91,6 +115,10 @@ export def main [] {
 
         if $state.ghostty_font_size != null {
             set-ghostty-font-size $RECORDING_FONT_SIZE
+        }
+
+        if $state.ghostty_blur_radius != null {
+            set-ghostty-blur-radius $RECORDING_BLUR_RADIUS
         }
 
         if $state.emacs_font_height != null {
@@ -107,6 +135,10 @@ export def main [] {
 
         if ($state.ghostty_font_size? | is-not-empty) {
             set-ghostty-font-size $state.ghostty_font_size
+        }
+
+        if ($state.ghostty_blur_radius? | is-not-empty) {
+            set-ghostty-blur-radius $state.ghostty_blur_radius
         }
 
         if ($state.emacs_font_height? | is-not-empty) {
@@ -299,3 +331,4 @@ export def resize [
     ' $selected.id.pid $width $height ($center | into string) $CAVA_MARGIN_BOTTOM
     | from json
 }
+
