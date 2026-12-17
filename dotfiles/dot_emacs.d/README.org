@@ -5067,11 +5067,9 @@ Automatically creates parent directories if needed."
 
 #+BEGIN_SRC emacs-lisp :results silent
 (setq org-stat-daily-note-function
-      (lambda (time)
-        (car (file-expand-wildcards
-              (expand-file-name (format-time-string "daily/*-%Y_%m_%d.org" time)
-                                org-directory)))))
-
+         (lambda (time) (expand-file-name (format-time-string "daily/%Y-%m-%d.org" time) org-directory))
+         org-stat-daily-note-create-function
+         (lambda (time) (org-node-seq-goto "d" (format-time-string "%Y-%m-%d" time))))
 #+END_SRC
 
 ** Visit org agenda files
@@ -5461,10 +5459,12 @@ Use value from effort for pomodoro timers
 #+END_SRC
 *** Quick jump to today note
 #+BEGIN_SRC emacs-lisp :results silent
-(defun my/daily-note ()
-  "Quickly jump to today dayli note"
-  (interactive)
-  (org-node-seq-goto "d" (format-time-string "%Y-%m-%d")))
+ (defun my/daily-note ()
+     "Quickly jump to today daily note"
+     (interactive)
+     (let ((org-node-file-timestamp-format "")
+           (org-node-file-slug-fn #'identity))
+       (org-node-seq-goto "d" (format-time-string "%Y-%m-%d"))))
 #+END_SRC
 ** Orgnote. Roam publisher for second brain project
 My own package for publish roam files
