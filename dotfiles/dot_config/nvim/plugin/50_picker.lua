@@ -100,7 +100,7 @@ Snacks.setup({
       hidden = { "preview" },
       preview = "main",
       layout = {
-        height = 0.35,
+        height = 0.45,
       },
     },
     main = { current = true },
@@ -163,6 +163,18 @@ map("n", "<leader>ff", function()
 end, {
   desc = "Find project files",
 })
+
+map("n", "<leader>fF", function()
+  local root = project_root()
+
+  Snacks.picker.files({
+    cwd = root,
+  })
+end, {
+  desc = "Find project files",
+})
+
+
 
 
 

@@ -331,7 +331,11 @@ local function oil_sort_keymaps()
     ["<leader>sd"] = { desc = "Sort by mtime", sort = { { "mtime", "desc" }, { "name", "asc" } } },
     ["<leader>sn"] = { desc = "Sort by name", sort = { { "type", "asc" }, { "name", "asc" } } },
   }
-  local keymaps = {}
+  ---@type table<string, boolean|string|table>
+  local keymaps = {
+    ["<C-l>"] = false,
+    ["gr"] = "actions.refresh",
+  }
 
   for lhs, item in pairs(sorts) do
     local keymap = {
@@ -340,12 +344,14 @@ local function oil_sort_keymaps()
         require("oil").set_sort(item.sort)
       end,
     }
+    ---@cast keymap any
     keymaps[lhs] = keymap
     keymaps[require("kaizen.langmap").to_cyrillic(lhs)] = keymap
   end
 
   return keymaps
 end
+
 
 vim.pack.add({
   {
