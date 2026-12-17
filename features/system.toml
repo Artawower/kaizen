@@ -24,7 +24,7 @@ packages = [
   "kondo",
 ]
 package_names = { fd = { dnf = "fd-find", apt = "fd-find" } }
-brew = ["just", "mise", "dtach", "scc", ""]
+brew = ["just", "mise", "dtach", "scc"]
 dnf = ["just"]
 tools = { node = "26.15.0", pnpm = "12.29.0", bun = "latest", "cargo:tree-sitter-cli" = "latest" }
 

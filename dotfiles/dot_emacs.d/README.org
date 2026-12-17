@@ -5059,41 +5059,20 @@ Automatically creates parent directories if needed."
 
 ** Org clock statistics
 #+BEGIN_SRC emacs-lisp :results silent
-(require 'org-stat (expand-file-name "org-stat.el" user-emacs-directory))
-(setq org-stat-directory my/agenda-dir)
+(use-package org-stat
+  :ensure (:host github :repo "artawower/org-stat.el")  
+  :config
+  (setq org-stat-directory my/agenda-dir))
 #+END_SRC
 
-=M-x org-stat= opens the last complete week. Set =org-stat-default-period=
-to =day=, =week=, =month=, =year= or a positive number of days ending yesterday.
-Use =w=, =m=, =y= for the current period, =d= to pick a day, =r= for an inclusive
-range and =[= / =]= to move between periods. Press =1= for All, =2= for
-Heatmap, =3= for Timeline, =4= for Tasks or =5= for Tags. Use =TAB= then =RET=
-to open a tab, day or task. Return from a day with =b= and refresh with =g=.
+#+BEGIN_SRC emacs-lisp :results silent
+(setq org-stat-daily-note-function
+      (lambda (time)
+        (car (file-expand-wildcards
+              (expand-file-name (format-time-string "daily/*-%Y_%m_%d.org" time)
+                                org-directory)))))
 
-Timeline alone shows the current Org clock or Pomodoro above the daily rows,
-independent of the selected period and tag. The clock updates every second;
-press =RET= on its task to visit it. Set =org-stat-clock-width= to adjust the
-width or =nil= to hide the clock.
-
-Press =f= or activate a tag to filter the whole report. Press =x= or activate the
-selected tag again to clear it. Tags follow Org inheritance unless
-=org-stat-local-tags-only= is enabled. Each tag counts overlapping minutes
-once. A task with two tags
-contributes its full time to both, so percentages can add up to more than 100%.
-
-=M-x customize-group RET org-stat= controls the default tab, date formats,
-glyphs, chart widths, hints and faces. The dashboard is centered at up to 96
-columns (=org-stat-width=, nil for full width), with =org-stat-padding= on each
-side where space permits. Set the minute thresholds and compact glyphs in
-=org-stat-heatmap-scale=. The time cell background runs from =org-stat-empty= to
-=org-stat-hot=, which inherit the theme's shadow and string colors by default.
-Refresh after a theme change to recompute intermediate colors.
-
-The timeline shows local time from midnight to midnight. Select a day for
-exact session times. Periods longer than a week omit idle rows by default.
-
-The total counts overlapping minutes once. Each task keeps its own time.
-Only a clock running in this Emacs session contributes unfinished time.
+#+END_SRC
 
 ** Visit org agenda files
 #+BEGIN_SRC emacs-lisp :results silent
@@ -5349,7 +5328,8 @@ Use value from effort for pomodoro timers
 ** Modern org
 #+BEGIN_SRC emacs-lisp :results silent
 (use-package org-modern
-  :hook (org-mode . org-modern-mode)
+  :hook ((org-mode . org-modern-mode)
+         (org-mode . org-indent-mode))
   :custom
   (org-modern-block-name nil)
   (org-modern-block-fringe nil)
