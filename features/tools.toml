@@ -138,4 +138,4 @@ tools = { "cargo:gitu" = "latest" }
 archive = true
 
 [code-analying]
-brew = ["tokei"]
+brew = ["scc"]
