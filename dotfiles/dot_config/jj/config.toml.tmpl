@@ -5,7 +5,7 @@ name = "{{ .full_name }}"
 email = "{{ .email }}"
 
 [signing]
-behavior = "own"
+behavior = "drop"
 backend = "gpg"
 {{- if eq .chezmoi.os "linux" }}
 key = "{{ .gpg_key_linux }}"
@@ -17,6 +17,7 @@ key = "{{ .gpg_key_darwin }}"
 editor = ["emacsclient", "-nw"]
 
 [revsets]
+git-sign-on-push = "~signed() & mine()"
 push-default = "@"
 log = "present(@) | ancestors(latest(visible_heads(), 10), 10) | latest(::, 20) | trunk()"
 
