@@ -108,6 +108,29 @@ m = "ь"
 "." = "ю"
 
 
+[env]
+BACKUP_DIR = "/Volumes/DARK SIDE/borg-backups"
+
+[backup]
+repository = "${BACKUP_DIR}"
+compression = "lz4"
+keep_last = 5
+password_ttl = "15m"
+paths = [
+  "~/.chia_keys",
+  "~/.chia",
+  "~/Pictures/wallpappers",
+  "~/.emacs.d",
+  "~/org-roam",
+  "~/work",
+  "~/.ssh",
+  "~/Documents",
+  "~/projects",
+  "~/.local/share/chezmoi",
+]
+exclude_defaults = true
+exclude = ["*/.git", "*/.jj", "*/.playwright", "*/.angular"]
+
 [terminal]
 shell = "nu"
 multiplexer = "tuios"

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -1142,6 +1143,8 @@ _COMMANDS = {
     "update": "Upgrade native packages, mise tools, and feature integrations",
     "self-update": "Update a managed Kaizen installation",
     "cleanup": "Clean system and toolchain caches",
+    "env": "Print expanded [env] variables as JSON",
+    "backup": "Create and manage Borg backups (kaizen backup --help)",
     "status": "Show the active platform, features, and tools",
     "bump": "Developer: upgrade and capture mise versions",
     "capture": "Developer: capture mutable dotfiles",
@@ -1173,6 +1176,67 @@ def _print_docs() -> None:
     _print_field("Installed source", KAIZEN_DIR)
 
 
+def _expand(value: object, lookup: Callable[[str], str]) -> str:
+    if not isinstance(value, str) or "\0" in value:
+        raise ValueError("Expected a string without NUL")
+    home = str(Path.home())
+    if value == "~" or value.startswith("~/"):
+        value = home + value[1:]
+
+    def substitute(match: re.Match[str]) -> str:
+        if match[1] == "HOME":
+            return home
+        try:
+            return lookup(match[1])
+        except KeyError:
+            raise ValueError(f"Undefined variable: {match[1]}") from None
+
+    return re.sub(r"\$\{([^}]*)\}", substitute, value)
+
+
+def _environment(config: dict[str, object]) -> dict[str, str]:
+    raw = config.get("env", {})
+    if not isinstance(raw, dict):
+        raise TypeError("Expected [env]")
+    values: dict[str, str] = {}
+    pending: set[str] = set()
+
+    def resolve(name: str) -> str:
+        if name in pending:
+            raise ValueError(f"Circular env reference: {name}")
+        if name not in values:
+            pending.add(name)
+            values[name] = _expand(raw[name], resolve)
+            pending.remove(name)
+        return values[name]
+
+    for key in raw:
+        if key == "HOME" or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", key):
+            raise ValueError(f"Invalid env name: {key}")
+        resolve(key)
+    return values
+
+
+def _backup_command(config: dict[str, object], variables: dict[str, str]) -> list[str]:
+    command = _table(config.get("backup")).get("command")
+    if command is None:
+        return [sys.executable, str(KAIZEN_DIR / "scripts" / "backup.py")]
+    if not isinstance(command, str) or not command.strip():
+        raise TypeError("backup.command must be a non-empty string")
+    return [_expand(part, variables.__getitem__) for part in shlex.split(command)]
+
+
+def _run_backup(argv: list[str]) -> None:
+    config = read_toml(CONFIG_FILE) if CONFIG_FILE.exists() else {}
+    variables = _environment(config)
+    command = _backup_command(config, variables)
+    env = {**os.environ, **variables, "KAIZEN_CONFIG": str(CONFIG_FILE)}
+    try:
+        os.execvpe(command[0], [*command, *argv], env)
+    except OSError as error:
+        raise KaizenError(f"Cannot run backup command {command[0]}: {error.strerror}") from error
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("command", nargs="?", default="help")
@@ -1180,6 +1244,12 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--refresh", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("-h", "--help", action="store_true")
+    if sys.argv[1:2] == ["backup"]:
+        try:
+            _run_backup(sys.argv[2:])
+        except (KaizenError, TypeError, ValueError) as error:
+            _print_error(str(error))
+            sys.exit(1)
     options = parser.parse_args()
     cmd = "help" if options.help else options.command
     if options.features and cmd not in {"install", "sync", "update", "status", "bump", "_skills", "_dotfiles"}:
@@ -1198,7 +1268,9 @@ def main() -> None:
         _print_error(f"unknown command: {cmd}. available: {', '.join(_COMMANDS)}")
         sys.exit(1)
     try:
-        if cmd == "self-update":
+        if cmd == "env":
+            print(json.dumps(_environment(read_toml(CONFIG_FILE))))
+        elif cmd == "self-update":
             self_update()
         else:
             if not CONFIG_FILE.exists():

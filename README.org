@@ -101,6 +101,7 @@ kaizen self-update  # fast-forward a managed installation from its remote branch
 kaizen bump         # developer: update tools entries in feature catalogs
 kaizen capture      # developer: re-add known mutable dotfiles to the source
 kaizen status       # show installation mode, source, features, and tools
+kaizen backup --help
 kaizen sync --feature core --feature terminal --feature vcs --dry-run
 kaizen sync --feature core --feature terminal --feature vcs
 kaizen update --feature core --feature terminal --feature vcs
@@ -222,6 +223,73 @@ it through =kaizen sync= after changing user configuration.
 Dependency lock files and generated package caches are not versioned. Versions
 that should stay explicit belong in each feature's inline =tools= table. External
 skills retain their exact upstream contents.
+
+** Environment and local backups
+
+Copy =[env]= and =[backup]= from =config.example.toml= into your user config
+and adjust paths and exclusions. Nushell reads =[env]= at startup before
+=secrets.env=. String values expand =~=, =${HOME}= and references to other
+entries such as =${BACKUP_DIR}= without running shell code. Keep secrets out
+of this file. Other shells can import the JSON output of
+=kaizen env=.
+
+=kaizen backup= is a proxy. It expands =[env]=, adds the variables and
+=KAIZEN_CONFIG= (the user config path) to the environment, and runs
+=[backup].command= with the remaining arguments. The command is split like a
+shell word list without running a shell, and each word expands =~= and
+=${VAR}=. Without it, Kaizen runs the bundled =scripts/backup.py=, which reads
+=[backup]= on each run and manages one local Borg 1.2–1.x repository:
+
+#+BEGIN_SRC toml
+[backup]
+command = "~/bin/my-backup --profile laptop"
+#+END_SRC
+
+The =core= feature
+installs the native Borg package on Linux. On macOS 15 or newer, mise installs
+Borg 1.4.5 from GitHub for normal operations and a separate =borg-mount=
+(Borg 1.4.1) only for mounting and unmounting. The newer macOS release lacks
+FUSE support. The mount helper requires macFUSE and, on Apple Silicon,
+Rosetta. Kaizen prefers a native Borg with FUSE and checks compatibility
+before asking for the backup passphrase. If the Intel helper needs Rosetta,
+Kaizen offers to run =softwareupdate --install-rosetta= with your consent.
+Connect the disk first. The parent directory must exist. On first creation,
+confirm initialization and enter a new passphrase twice. Store an encrypted
+=borg key export= and the passphrase separately from the backup disk.
+
+#+BEGIN_SRC sh
+kaizen backup --help
+kaizen backup --dry-run
+kaizen backup
+kaizen backup list
+kaizen backup browse latest
+kaizen backup restore latest --path ~/.ssh --to ~/Recovered
+kaizen backup mount
+kaizen backup umount
+kaizen backup check --verify-data
+kaizen backup prune --dry-run
+kaizen backup lock
+#+END_SRC
+
+A dry run requires an existing repository. Use =init= to initialize one
+without creating an archive. For browse, restore and mount, pass =latest=
+or a unique ID prefix. Omit it to pick with fzf in a terminal, or use the
+newest archive without fzf. Restore writes the archived directory structure
+under a new directory only. Mounting under =/tmp= requires both FUSE and a
+FUSE-enabled Borg build; browsing and extracting do not.
+
+A separate GnuPG agent caches the passphrase for at most =password_ttl=
+(default =15m=, in minutes). Use =lock= to forget it early. Borg receives
+the passphrase through a private pipe. Without GnuPG, existing repositories
+use Borg's own prompts. The wrapper ignores inherited =BORG_*= overrides.
+
+Missing sources stop creation. =exclude= adds Borg patterns to common cache,
+trash and dependency exclusions. Set =exclude_defaults= to false to disable
+these and =CACHEDIR.TAG= handling. The example explicitly skips Git and
+Jujutsu metadata: remove those patterns to preserve unpublished history.
+After a backup, including one that finished with Borg warnings, =keep_last= prunes only wrapper archives for this
+hostname and runs compact. Omit it to disable automatic deletion. Use unique
+hostnames when sharing a repository. Test a restore before relying on a backup.
 
 * Catalog and OS filtering
 

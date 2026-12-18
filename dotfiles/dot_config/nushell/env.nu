@@ -71,6 +71,16 @@ $env.PATH = ($platform_paths | append $extra_paths | append $env.PATH | uniq)
 mkdir $nu.cache-dir
 ^carapace _carapace nushell | save --force $"($nu.cache-dir)/carapace.nu"
 
+let kaizen = ($env.HOME | path join ".local/bin/kaizen")
+if ($kaizen | path exists) and ($env.HOME | path join ".config/kaizen/config.toml" | path exists) {
+    let custom = (^$kaizen env | complete)
+    if $custom.exit_code == 0 {
+        $custom.stdout | from json | load-env
+    } else {
+        print --stderr $custom.stderr
+    }
+}
+
 let secrets_file = ($env.HOME | path join ".config/kaizen/secrets.env")
 if ($secrets_file | path exists) {
     open --raw $secrets_file

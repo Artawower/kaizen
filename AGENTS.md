@@ -15,7 +15,8 @@ features/*.toml     # category catalogs, one named section per feature
 features/hooks/     # only executable hooks and their assets
 
 dotfiles/           # chezmoi source tree (dot_config/ → ~/.config/, etc.)
-kaizen.py           # orchestrator — the only Python source file
+kaizen.py           # orchestrator
+scripts/backup.py   # default `kaizen backup` command, replaceable via [backup].command
 config.example.toml # authoritative user intent, preferences, and requirements
 Justfile            # thin wrappers: sync, update, bump, capture, status, install
 ```
@@ -107,7 +108,7 @@ jj describe -m "..."  # update description
 
 - No comments in code. If a comment feels necessary, refactor instead.
 - English prose only. Non-Latin key symbols are allowed in keyboard mapping data.
-- `kaizen.py` is the only orchestrator; do not add new Python files unless adding a `post_install.py` to a feature.
+- `kaizen.py` is the only orchestrator; do not add new Python files unless adding a `post_install.py` to a feature. `scripts/backup.py` is the only standalone command; it must not import `kaizen.py`.
 - Package names must be valid for their manager — verify before adding (e.g., `go-tools` does not exist in Homebrew).
 - Prefer adding features over modifying `kaizen.py`.
 - Prefer native feature `bootstrap` declarations for supported OS settings; use idempotent `post_install.py` hooks for the rest. Keep privileged or security-sensitive changes opt-in.
