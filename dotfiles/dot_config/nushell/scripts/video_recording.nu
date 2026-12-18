@@ -332,3 +332,68 @@ export def resize [
     | from json
 }
 
+
+
+
+export def iphone-wallpaper [
+  --ratio: string = "3024:1964"
+  --blur: int = 3
+  --width: int = 640
+  --cache: int = 150
+] {
+  let camera = (
+    ^system_profiler SPCameraDataType -json
+      | from json
+      | get SPCameraDataType
+      | where {|it| $it._name =~ '(?i)iphone' }
+      | get -o 0
+  )
+
+  if ($camera | is-empty) {
+    error make { msg: "iPhone camera not found" }
+  }
+
+  print $"Using ($camera._name), blur: ($blur)"
+
+  let filters = [
+    "setpts=PTS-STARTPTS"
+    "fps=30"
+    $"scale=($width):-2"
+    "format=yuv420p"
+    $"gblur=sigma=($blur):steps=2"
+  ] | str join ","
+
+  let ffmpeg_args = [
+    "-hide_banner"
+    "-loglevel" "warning"
+    "-f" "avfoundation"
+    "-pixel_format" "nv12"
+    "-framerate" "30"
+    "-i" $"($camera._name):none"
+    "-an"
+    "-vf" $filters
+    "-c:v" "libx264"
+    "-preset" "ultrafast"
+    "-tune" "zerolatency"
+    "-g" "30"
+    "-bf" "0"
+    "-muxdelay" "0"
+    "-flush_packets" "1"
+    "-f" "mpegts"
+    "pipe:1"
+  ]
+
+  let vlc_args = [
+    "--video-wallpaper"
+    "--no-audio"
+    "--drop-late-frames"
+    "--skip-frames"
+    "--no-video-title-show"
+    "--demux=ts"
+    $"--file-caching=($cache)"
+    $"--crop=($ratio)"
+    "-"
+  ]
+
+  ^ffmpeg ...$ffmpeg_args | ^/Applications/VLC.app/Contents/MacOS/VLC ...$vlc_args
+}
