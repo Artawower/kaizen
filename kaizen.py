@@ -745,6 +745,20 @@ def _git_output(*args: str) -> str:
     return result.stdout.strip()
 
 
+def _source_revision() -> str:
+    try:
+        if (KAIZEN_DIR / ".jj").is_dir():
+            return subprocess.run(
+                ["jj", "--ignore-working-copy", "log", "-r", "@", "--no-graph", "-T", "commit_id.short()"],
+                cwd=KAIZEN_DIR, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+        if (KAIZEN_DIR / ".git").exists():
+            return _git_output("rev-parse", "--short=12", "HEAD")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return "unknown"
+
+
 def _self_update_branch() -> str:
     _require_install_mode("self-update", InstallMode.MANAGED)
     if not shutil.which("git"):
@@ -1148,6 +1162,7 @@ _COMMANDS = {
     "status": "Show the active platform, features, and tools",
     "bump": "Developer: upgrade and capture mise versions",
     "capture": "Developer: capture mutable dotfiles",
+    "version": "Show revision, installation mode, and source path (--version, -V)",
     "docs": "Show documentation and configuration paths",
     "help": "Show this help",
 }
@@ -1244,6 +1259,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--refresh", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-V", "--version", action="store_true")
     if sys.argv[1:2] == ["backup"]:
         try:
             _run_backup(sys.argv[2:])
@@ -1252,6 +1268,8 @@ def main() -> None:
             sys.exit(1)
     options = parser.parse_args()
     cmd = "help" if options.help else options.command
+    if options.version:
+        cmd = "version"
     if options.features and cmd not in {"install", "sync", "update", "status", "bump", "_skills", "_dotfiles"}:
         parser.error(f"--feature is not supported by {cmd}")
     if options.dry_run and cmd not in {"install", "sync", "update"}:
@@ -1268,7 +1286,10 @@ def main() -> None:
         _print_error(f"unknown command: {cmd}. available: {', '.join(_COMMANDS)}")
         sys.exit(1)
     try:
-        if cmd == "env":
+        if cmd == "version":
+            print(f"kaizen {_source_revision()} ({_install_mode().value})")
+            _print_field("source", KAIZEN_DIR)
+        elif cmd == "env":
             print(json.dumps(_environment(read_toml(CONFIG_FILE))))
         elif cmd == "self-update":
             self_update()

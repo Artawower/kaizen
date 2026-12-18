@@ -94,6 +94,7 @@ there first.
 #+BEGIN_SRC shell
 kaizen              # show command help and documentation
 kaizen docs         # show documentation and local paths
+kaizen version      # show source revision, installation mode, and path
 kaizen install      # install packages and tools without applying dotfiles
 kaizen sync         # install dependencies and apply dotfiles
 kaizen update       # upgrade native packages, mise tools, and feature integrations
@@ -111,6 +112,14 @@ Running ~kaizen~ without arguments is safe: it prints help instead of changing t
 system. The same output is available through ~kaizen help~ and ~kaizen --help~.
 Interactive help, documentation, status, warnings, and errors use restrained ANSI
 colors. Colors are disabled for pipes, redirects, =TERM=dumb=, and =NO_COLOR=.
+
+The installer writes a per-user launcher at =~/.local/bin/kaizen=. It runs
+=kaizen.py= directly from the chosen source directory, without a build step.
+Managed installations default to =~/.local/share/kaizen=; setting
+=KAIZEN_SOURCE_DIR= at install time links the launcher to a development checkout.
+~kaizen --version~ (or ~kaizen -V~) reports the installed checkout's revision,
+not the current directory's. In jj workspaces it reads the last snapshot of =@=
+without creating a new one. If unavailable, the revision is shown as =unknown=.
 
 ~kaizen self-update~ updates only remote installations created by the installer.
 It refuses development checkouts, detached branches, and installations with

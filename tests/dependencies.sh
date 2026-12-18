@@ -128,6 +128,23 @@ class DependenciesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate feature"):
             kaizen.discover_features("fedora", ["core"])
 
+    def test_version_without_configuration_or_checkout(self):
+        script = self.root / "kaizen.py"
+        write(script, path.read_text())
+        for option in ("version", "--version", "-V"):
+            output = subprocess.check_output(
+                [sys.executable, str(script), option], text=True,
+                env={**os.environ, "HOME": str(self.root), "KAIZEN_INSTALL_MODE": "managed"},
+            )
+            self.assertIn("kaizen unknown (managed)", output)
+            self.assertIn(str(self.root), output)
+
+    def test_managed_revision(self):
+        (self.root / ".git").mkdir()
+        with patch.object(kaizen, "_git_output", return_value="abcdef123456") as revision:
+            self.assertEqual(kaizen._source_revision(), "abcdef123456")
+            revision.assert_called_once_with("rev-parse", "--short=12", "HEAD")
+
     def test_cli_repeated_features_help_and_invalid_selections(self):
         home = self.root / "home"
         write(home / ".config/kaizen/config.toml", "")
