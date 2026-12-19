@@ -3,5 +3,10 @@
     "allowRead": [
       "/private/var/folders/cr/3ypqwvn95cn9sxcllk6gdq1r0000gn/T/pi-clipboard-Kbxa2L/pi-clipboard-08af2988-f413-4a53-b7fc-535b488fec8f.png"
     ]
+  },
+  "network": {
+    "allowedDomains": [
+      "docs.atuin.sh"
+    ]
   }
 }
