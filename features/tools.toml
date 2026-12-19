@@ -65,7 +65,7 @@ packages = [
   "direnv",
   "nushell",
 ]
-tools = { carapace = "1.8.6" }
+tools = { carapace = "1.8.6", atuin = "18.24.2" }
 
 [ghostty]
 description = "Ghostty graphical terminal"

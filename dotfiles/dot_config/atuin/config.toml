@@ -36,7 +36,7 @@
 
 ## which filter mode to use
 ## possible values: global, host, session, directory
-# filter_mode = "global"
+filter_mode = "session"
 
 ## With workspace filtering enabled, Atuin will filter for commands executed
 ## in any directory within a git repository tree (default: false)
@@ -124,6 +124,15 @@
 ## Defaults to true. If enabled, upon hitting enter Atuin will immediately execute the command. Press tab to return to the shell and edit.
 # This applies for new installs. Old installs will keep the old behaviour unless configured otherwise.
 enter_accept = true
+
+[keymap.emacs]
+"ctrl-ы" = "cycle-filter-mode"
+
+[keymap.vim_insert]
+"ctrl-ы" = "cycle-filter-mode"
+
+[keymap.vim_normal]
+"ctrl-ы" = "cycle-filter-mode"
 
 #[stats]
 # Set commands where we should consider the subcommand for statistics. Eg, kubectl get vs just kubectl

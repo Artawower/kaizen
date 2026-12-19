@@ -70,6 +70,11 @@ $env.PATH = ($platform_paths | append $extra_paths | append $env.PATH | uniq)
 
 mkdir $nu.cache-dir
 ^carapace _carapace nushell | save --force $"($nu.cache-dir)/carapace.nu"
+if (which atuin | is-empty) {
+    "" | save --force $"($nu.cache-dir)/atuin.nu"
+} else {
+    ^atuin init nu --disable-up-arrow | save --force $"($nu.cache-dir)/atuin.nu"
+}
 
 let kaizen = ($env.HOME | path join ".local/bin/kaizen")
 if ($kaizen | path exists) and ($env.HOME | path join ".config/kaizen/config.toml" | path exists) {

@@ -27,7 +27,11 @@ $env.config.completions.external.completer = {|place|
     }
 }
 
-source ~/.atuin/init.nu
+source $"($nu.cache-dir)/atuin.nu"
+$env.config.keybindings ++= ($env.config.keybindings
+    | where name == atuin
+    | update name atuin_ru
+    | update keycode char_ы)
 source ~/.config/nushell/aliases.nu
 source ~/.config/nushell/shorthands.nu
 source ~/.config/nushell/task-runner.nu
