@@ -6,10 +6,9 @@ tools = {go = "latest", "go:golang.org/x/tools/gopls" = "0.25.0", golangci-lint 
 
 [python]
 description = "Python development tooling"
-brew = ["uv"]
-dnf = ["uv", "python3"]
+dnf = ["python3"]
 apt = ["python3-pip", "python3"]
-tools = {python = "latest", "pipx:basedpyright" = "latest", "pipx:ruff" = "latest", "pipx:ty" = "latest", "pipx:uv" = "latest"}
+tools = {python = "latest", uv = "latest", "pipx:basedpyright" = "latest", "pipx:ruff" = "latest", "pipx:ty" = "latest"}
 
 [rust]
 description = "Rust toolchain"

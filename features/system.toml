@@ -26,7 +26,7 @@ packages = [
   "kondo",
 ]
 package_names = { gnupg = { dnf = "gnupg2", apt = "gnupg2" }, pinentry = { brew = "pinentry-mac", apt = "pinentry-gnome3" }, fd = { dnf = "fd-find", apt = "fd-find" } }
-brew = ["just", "mise", "dtach"]
+brew = ["just", "mise"]
 dnf = ["just", "borgbackup"]
 apt = ["borgbackup"]
 tools = { node = "26.15.0", pnpm = "12.29.0", bun = "latest", "cargo:tree-sitter-cli" = "latest", "github:borgbackup/borg" = { version = "1.4.5", os = ["macos"], asset_pattern = 'borg-macos-15-{{ arch(x64="x86_64") }}-gh.tgz', rename_exe = { "borg.exe" = "borg" } }, "http:borg-mount" = { version = "1.4.1", os = ["macos"], url = "https://github.com/borgbackup/borg/releases/download/{{ version }}/borg-macos1012.tgz", size = "11858581", rename_exe = { "borg.exe" = "borg-mount" }, filter_bins = ["borg-mount"] } }
