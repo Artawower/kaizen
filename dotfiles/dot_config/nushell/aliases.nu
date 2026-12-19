@@ -66,7 +66,6 @@ def hx [...args: string] {
 
 def vis [package: string] { mise use --global $"npm:($package)" }
 def docker-clean [] { docker image prune -a; docker system prune -a --volumes }
-def clean-space [] { docker-clean; nix-collect-garbage }
 def ghll [...args: string] { gh run list --limit 1 --json databaseId --jq '.[0].databaseId' | str trim | do {|id| gh run view $id --log | ^cat ...$args } }
 def pnpm-update-all [] {
     let packages = (pnpm list -g --depth=0 --parseable | lines
