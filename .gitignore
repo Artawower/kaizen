@@ -1,3 +1,4 @@
 /target/
 /release/
 /dotfiles/.chezmoidata/99-user.toml
+__pycache__/
