@@ -42,38 +42,8 @@ alias pp = kaizen-zoxide-pick
 # Disable banner
 $env.config.show_banner = false
 
-def "parse mise vars" [] {
-    $in | from csv --noheaders --no-infer | rename op name value
-}
-
-def --env "apply mise vars" [] {
-    for variable in $in {
-        if $variable.op == "set" {
-            if ($variable.name | str lowercase) == "path" {
-                $env.PATH = ($variable.value | split row (char esep))
-            } else {
-                load-env {($variable.name): $variable.value}
-            }
-        } else if $variable.op == "hide" {
-            try { hide-env $variable.name }
-        }
-    }
-}
-
-def --env "mise hook" [] {
-    ^mise hook-env -s nu | parse mise vars | apply mise vars
-}
-
-def --env add-nu-hook [field: cell-path hook: any] {
-    let field = ($field | split cell-path | update optional true | into cell-path)
-    let hooks = ($env.config? | default {} | get $field | default [])
-    $env.config = ($env.config? | default {} | upsert $field ($hooks ++ [$hook]))
-}
-
-$env.MISE_SHELL = "nu"
-add-nu-hook hooks.env_change.PWD {condition: {"MISE_SHELL" in $env}, code: {mise hook}}
+use ($nu.cache-dir | path join mise.nu)
 $env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt? | default []) ++ [{||
-    if (which mise | is-not-empty) { mise hook }
     if (which direnv | is-not-empty) {
         direnv export json | from json | default {} | load-env
     }

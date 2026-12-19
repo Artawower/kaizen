@@ -80,6 +80,11 @@ if (which zoxide | is-empty) {
 } else {
     ^zoxide init nushell | save --force $"($nu.cache-dir)/zoxide.nu"
 }
+if (which mise | is-empty) {
+    "" | save --force $"($nu.cache-dir)/mise.nu"
+} else {
+    ^mise activate nu | save --force $"($nu.cache-dir)/mise.nu"
+}
 
 let kaizen = ($env.HOME | path join ".local/bin/kaizen")
 if ($kaizen | path exists) and ($env.HOME | path join ".config/kaizen/config.toml" | path exists) {
