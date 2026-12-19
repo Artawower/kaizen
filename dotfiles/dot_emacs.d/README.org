@@ -5482,8 +5482,7 @@ My own package for publish roam files
   :custom
   (orgnote-debug-p t)
   ;; (orgnote-execution-script "bun /Users/darkawower/projects/pet/orgnote/orgnote-cli/dist/index.js"))
-  :config
-  (orgnote-autosync-global-mode))
+  )
 
 #+END_SRC
 
