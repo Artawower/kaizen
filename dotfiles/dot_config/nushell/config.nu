@@ -74,12 +74,6 @@ $env.MISE_SHELL = "nu"
 add-nu-hook hooks.env_change.PWD {condition: {"MISE_SHELL" in $env}, code: {mise hook}}
 $env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt? | default []) ++ [{||
     if (which mise | is-not-empty) { mise hook }
-    if (which zoxide | is-not-empty) {
-        let cwd = $env.PWD | path expand
-        if (($cwd | path join ".git" | path exists) or ($cwd | path join ".jj" | path exists)) {
-            zoxide add -- $cwd
-        }
-    }
     if (which direnv | is-not-empty) {
         direnv export json | from json | default {} | load-env
     }
@@ -98,4 +92,4 @@ if $tty.exit_code == 0 {
     $env.GPG_TTY = ($tty.stdout | str trim)
 }
 
-source ~/.zoxide.nu
+source $"($nu.cache-dir)/zoxide.nu"

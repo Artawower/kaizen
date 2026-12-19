@@ -75,6 +75,11 @@ if (which atuin | is-empty) {
 } else {
     ^atuin init nu --disable-up-arrow | save --force $"($nu.cache-dir)/atuin.nu"
 }
+if (which zoxide | is-empty) {
+    "" | save --force $"($nu.cache-dir)/zoxide.nu"
+} else {
+    ^zoxide init nushell | save --force $"($nu.cache-dir)/zoxide.nu"
+}
 
 let kaizen = ($env.HOME | path join ".local/bin/kaizen")
 if ($kaizen | path exists) and ($env.HOME | path join ".config/kaizen/config.toml" | path exists) {

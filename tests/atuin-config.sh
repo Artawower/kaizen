@@ -35,6 +35,10 @@ with tempfile.TemporaryDirectory() as directory:
     home = Path(directory)
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("ATUIN_", "NU_"))}
+    real = Path.home()
+    env.setdefault("MISE_CONFIG_DIR", str(real / ".config/mise"))
+    env.setdefault("MISE_DATA_DIR", str(real / ".local/share/mise"))
+    env.setdefault("MISE_STATE_DIR", str(real / ".local/state/mise"))
     env.update(HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                XDG_DATA_HOME=str(home / ".local/share"),
                XDG_CACHE_HOME=str(home / ".cache"), ATUIN_CONFIG_DIR=str(home / ".config/atuin"))
@@ -50,7 +54,6 @@ with tempfile.TemporaryDirectory() as directory:
                                 capture_output=True, text=True, check=True)
         return result.stdout.strip()
 
-    (home / ".zoxide.nu").write_text(run("zoxide", "init", "nushell"))
     state = json.loads(run("nu", "--no-history", "--env-config", str(shell / "env.nu"),
                            "--config", str(shell / "config.nu"), "-c", """
         {
