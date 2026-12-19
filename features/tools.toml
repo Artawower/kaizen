@@ -52,6 +52,7 @@ dotfiles = [
   "dotfiles/dot_config/herdr",
   "dotfiles/dot_config/atuin",
   "dotfiles/dot_config/carapace",
+  "dotfiles/dot_config/direnv",
   "dotfiles/private_Library/private_Application Support/carapace",
 ]
 packages = [

@@ -83,22 +83,5 @@ def --env kaizen-zoxide-pick [...args: string] {
     }
 }
 
-def --env dotenv [file: string = ".env"] {
-    let path = ($env.PWD | path join $file)
-    if not ($path | path exists) { error make {msg: $"No such dotenv file: ($path)"} }
-    let values = (open $path | lines | each {|line|
-        let line = ($line | str trim)
-        if ($line == "" or ($line | str starts-with "#")) { null } else {
-            let pair = ($line | str replace -r '^export\s+' '' | split row "=" --number 2)
-            if ($pair | length) < 2 { null } else {
-                let key = ($pair | first | str trim)
-                let value = ($pair | last | str trim | str trim -c '"' | str trim -c "'")
-                if ($key =~ '^[A-Za-z_][A-Za-z0-9_]*$') { {($key): $value} } else { null }
-            }
-        }
-    } | compact | reduce -f {} {|item, acc| $acc | merge $item })
-    load-env $values
-}
-
 def reload [] { exec nu --config ($nu.config-path) --env-config ($nu.env-path) }
 alias r = reload
