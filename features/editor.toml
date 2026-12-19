@@ -13,7 +13,7 @@ post_install = "features/hooks/emacs/post_install.py"
 
 [helix]
 description = "Official Helix editor"
-dotfiles = ["dotfiles/dot_config/helix", "dotfiles/dot_config/scripts/executable_helix-theme-switcher"]
+dotfiles = ["dotfiles/dot_config/helix"]
 packages = ["git", "marksman", "helix"]
 package_names = {helix = {apt = "hx"}}
 dnf = ["nvim"]
