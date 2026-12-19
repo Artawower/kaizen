@@ -17,13 +17,15 @@ $env.config.keybindings ++= (["char_;" "char_ж"] | each {|keycode|
 })
 
 source $"($nu.cache-dir)/carapace.nu"
-let external_completer = $env.config.completions.external.completer
-$env.config.completions.external.completer = {|place|
-    let result = (do $external_completer $place)
-    if ($result | is-empty) {
-        null
-    } else {
-        $result
+if $env.config.completions.external.completer != null {
+    let external_completer = $env.config.completions.external.completer
+    $env.config.completions.external.completer = {|place|
+        let result = (do $external_completer $place)
+        if ($result | is-empty) {
+            null
+        } else {
+            $result
+        }
     }
 }
 
@@ -36,7 +38,6 @@ source ~/.config/nushell/aliases.nu
 source ~/.config/nushell/shorthands.nu
 source ~/.config/nushell/task-runner.nu
 alias vl = jjui
-alias pp = kaizen-zoxide-pick
 
 
 # Disable banner
@@ -63,3 +64,4 @@ if $tty.exit_code == 0 {
 }
 
 source $"($nu.cache-dir)/zoxide.nu"
+alias pp = zi

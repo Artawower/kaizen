@@ -74,14 +74,6 @@ def pnpm-update-all [] {
     if ($packages | is-empty) { print "No global packages to update" } else { pnpm add -g ...$packages }
 }
 def f [pattern: string] { $in | lines | where {|line| $line | str contains --ignore-case $pattern } }
-def --env kaizen-zoxide-pick [...args: string] {
-    if (which zoxide | is-empty) { return }
-    let result = (^zoxide query -i -- ...$args | complete)
-    if $result.exit_code == 0 {
-        let destination = ($result.stdout | str trim)
-        if ($destination | is-not-empty) { cd $destination }
-    }
-}
 
 def reload [] { exec nu --config ($nu.config-path) --env-config ($nu.env-path) }
 alias r = reload

@@ -69,7 +69,11 @@ let platform_paths = if (sys host | get name) == "Darwin" {
 $env.PATH = ($platform_paths | append $extra_paths | append $env.PATH | uniq)
 
 mkdir $nu.cache-dir
-^carapace _carapace nushell | save --force $"($nu.cache-dir)/carapace.nu"
+if (which carapace | is-empty) {
+    "" | save --force $"($nu.cache-dir)/carapace.nu"
+} else {
+    ^carapace _carapace nushell | save --force $"($nu.cache-dir)/carapace.nu"
+}
 if (which atuin | is-empty) {
     "" | save --force $"($nu.cache-dir)/atuin.nu"
 } else {
