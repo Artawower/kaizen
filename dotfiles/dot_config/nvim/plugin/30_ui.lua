@@ -129,7 +129,9 @@ vim.pack.add({
       ft = "markdown",
       cmd = "RenderMarkdown",
       after = function()
-        require("render-markdown").setup({})
+        require("render-markdown").setup({
+          code = { sign = false },
+        })
       end,
     },
   },
