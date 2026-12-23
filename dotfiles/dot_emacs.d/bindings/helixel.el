@@ -662,8 +662,7 @@ A selection that is not a match of the active search starts a new search."
 (with-eval-after-load 'org-stat
   (helixel-define-key 'normal (kbd "SPC a s") #'org-stat))
 
-(with-eval-after-load 'consult-org
-  (helixel-define-key 'normal (kbd "SPC a l") #'consult-org-agenda))
+(helixel-define-key 'normal (kbd "SPC a l") #'consult-org-agenda)
 
 (with-eval-after-load 'org-stat
   (add-hook 'org-stat-mode-hook
