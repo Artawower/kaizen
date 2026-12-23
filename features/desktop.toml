@@ -28,6 +28,11 @@ dnf = ["vlc", "audacity"]
 apt = ["vlc"]
 tools = { "pipx:yt-dlp" = "latest" }
 
+[filemanager]
+# TODO: add autoxattr flag? For some applications
+taps = ["skwir-org/tap"]
+cask = ["skwir-org/tap/skwir"]
+
 [media-creation]
 description = "Tools for content creation"
 brew = ["auto-editor"]
