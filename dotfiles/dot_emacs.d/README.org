@@ -5140,58 +5140,64 @@ Use value from effort for pomodoro timers
   (setq org-super-agenda-header-map (make-sparse-keymap))
 
   (setq org-super-agenda-groups
-      '((:discard (:tag ("someday" "idea")))
-        (:discard (:and (:log t :not (:todo "DONE"))))
+        '((:discard (:tag ("someday" "idea")))
+          (:discard (:and (:log t :not (:todo "DONE"))))
 
-        (:name "  Done today"
-         :todo "DONE"
-         :order 9
-         :face shadow)
+          (:name "  Done today"
+                 :todo "DONE"
+                 :order 9
+                 :face shadow)
 
-        (:name "  Next"
-         :and (:tag "next"
-               :not (:todo "DONE"))
-         :order 1)
+          (:name "  Next"
+                 :and (:tag "next"
+                            :not (:todo ("DONE" "HOLD")))
+                 :order 1)
 
-        (:name "  Waiting"
-         :and (:tag "waiting"
-               :not (:todo "DONE"))
-         :order 2)
+          (:name "  Waiting"
+                 :and (:tag "waiting"
+                            :not (:todo ("DONE" "HOLD")))
+                 :order 2)
 
-        (:name "  English"
-         :and (:category "english"
-               :not (:todo "DONE"))
-         :order 3)
+          (:name "  English"
+                 :and (:category "english"
+                                 :not (:todo ("DONE" "HOLD")))
+                 :order 3)
 
-        (:name "  Career"
-         :and (:category "career"
-               :not (:todo "DONE"))
-         :order 4)
+          (:name "  Career"
+                 :and (:category "career"
+                                 :not (:todo ("DONE" "HOLD")))
+                 :order 4)
 
-        (:name "  Projects"
-         :and (:category ("projects" "project" "youtube")
-               :not (:todo "DONE"))
-         :order 5)
+          (:name "  Projects"
+                 :and (:category ("projects" "project" "youtube")
+                                 :not (:todo ("DONE" "HOLD")))
+                 :order 5)
 
-        (:name "  Env"
-         :and (:category ("env" "environment")
-               :not (:todo "DONE"))
-         :order 6)
+          (:name "  Env"
+                 :and (:category ("env" "environment")
+                                 :not (:todo ("DONE" "HOLD")))
+                 :order 6)
 
-        (:name "  Live"
-         :and (:category "live"
-               :not (:todo "DONE"))
-         :order 7)
+          (:name "  Live"
+                 :and (:category "live"
+                                 :not (:todo ("DONE" "HOLD")))
+                 :order 7)
 
-        (:name "󱗖  Inbox"
-         :and (:tag "inbox"
-               :not (:todo "DONE"))
-         :order 8)
-
-        (:name "  Other"
-         :anything t
-         :order 10)))
-)
+          (:name "󱗖  Inbox"
+                 :and (:tag "inbox"
+                            :not (:todo ("DONE" "HOLD")))
+                 :order 8)
+          
+          (:name "󰒲  Hold"
+                 :todo "HOLD"
+                 :order 15)
+          
+          (:name "  Other"
+                 :anything t
+                 :not (:todo ("HOLD"))
+                 :order 10))
+        )
+  )
 #+END_SRC
 
 ** Org agenda habits
