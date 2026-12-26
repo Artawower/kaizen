@@ -6,7 +6,6 @@
 
 local map = require("kaizen.keymap").map
 local selection = require("kaizen.selection")
-local jump = require("kaizen.jump")
 local window = require("kaizen.window")
 
 -- Keyboard layout ------------------------------------------------------------
@@ -147,9 +146,49 @@ vim.pack.add({
   },
 }, { load = require("lz.n").load })
 
-map({ "n", "x", "o" }, "mn", selection.pick_node, {
+-- Flash test
+vim.pack.add({ "https://github.com/folke/flash.nvim" })
+require("flash").setup({
+  modes = {
+    char = { enabled = false },
+    treesitter = {
+      label = { before = true, after = false },
+    },
+    treesitter_search = {
+      label = { before = true, after = false },
+    },
+  },
+  highlight = {
+    groups = {
+      match = "DiagnosticInfo",
+      current = "IncSearch",
+      label = "ErrorMsg",
+    },
+  },
+})
+
+
+map({ "n", "x", "o" }, "f", function()
+  require("flash").jump({ search = { mode = "search" }, pattern = [[\<]], highlight = { backdrop = false } })
+end, {
+  desc = "Navigate to word",
+})
+
+map({ "n", "x", "o" }, "F", function()
+  require("flash").jump({ highlight = { backdrop = false } })
+end, { desc = "Jump to any character" })
+
+
+map({ "n", "x", "o" }, "mN", function()
+  require("flash").treesitter({ highlight = { backdrop = false } })
+end, {
   desc = "Select treesitter node (hints)",
 })
+
+map({ "n", "x", "o" }, "mn", function()
+  require("flash").treesitter_search({ highlight = { backdrop = false } })
+end, { desc = "Select treesitter node (search)" })
+
 
 -- Editing --------------------------------------------------------------------
 
@@ -182,6 +221,7 @@ map("n", { "<M-[>", "<leader>[" }, "<cmd>bprevious<CR>", {
 })
 
 map("n", { "<M-]>", "<leader>]" }, "<cmd>bnext<CR>", {
+
   desc = "Next buffer",
 })
 
@@ -239,17 +279,17 @@ vim.pack.add({
               local config = vim.api.nvim_win_get_config(win)
               local buf = vim.api.nvim_win_get_buf(win)
               return (rules.include_current_win or win ~= current)
-                and not config.external
-                and config.focusable
-                and not vim.wo[win].previewwindow
-                and vim.bo[buf].filetype ~= "snacks_picker_input"
-                and (
-                  vim.bo[buf].filetype == "snacks_picker_list"
-                  or (
-                    config.relative == ""
-                    and (vim.bo[buf].buftype == "" or vim.bo[buf].filetype == "oil")
+                  and not config.external
+                  and config.focusable
+                  and not vim.wo[win].previewwindow
+                  and vim.bo[buf].filetype ~= "snacks_picker_input"
+                  and (
+                    vim.bo[buf].filetype == "snacks_picker_list"
+                    or (
+                      config.relative == ""
+                      and (vim.bo[buf].buftype == "" or vim.bo[buf].filetype == "oil")
+                    )
                   )
-                )
             end, windows)
           end,
         })
@@ -263,27 +303,6 @@ map({ "n", "i" }, "<D-.>", window.pick, {
 })
 
 -- Jumping --------------------------------------------------------------------
-
--- hop.nvim provides the jump labels; it is also the engine behind treehopper's `tsht.move`.
-vim.pack.add({
-  {
-    src = "https://github.com/wsdjeg/hop.nvim",
-    data = {
-      lazy = true,
-      after = function()
-        require("hop").setup({ keys = "arstneioqwfpghjluyzxcvbkm" }) -- Colemak order
-      end,
-    },
-  },
-}, { load = require("lz.n").load })
-
-map({ "n", "x" }, "f", jump.word_or_symbol, {
-  desc = "Jump to word, or to a symbol",
-})
-
-map({ "n", "x" }, "F", jump.any_char, {
-  desc = "Jump to any character",
-})
 
 -- Diagnostics ----------------------------------------------------------------
 

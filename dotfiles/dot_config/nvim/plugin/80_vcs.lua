@@ -237,3 +237,14 @@ vim.pack.add({
 vim.keymap.set({ "n", "x" }, "<leader>vD", function()
   Snacks.picker.git_diff({ layout = { preset = "ivy", layout = { height = 0.2 } } })
 end)
+
+vim.keymap.set({ "n", "x" }, "<leader>vf", function()
+  Snacks.picker.git_log_file({ layout = { preset = "ivy", layout = { height = 0.2 } } })
+end)
+
+-- Time-machine
+vim.pack.add({ "https://github.com/y3owk1n/time-machine.nvim" })
+
+require("time-machine").setup({
+
+})

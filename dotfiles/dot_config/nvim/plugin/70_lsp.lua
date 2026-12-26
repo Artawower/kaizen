@@ -266,7 +266,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- Diagnostics
-
 vim.diagnostic.config({
   signs = {
     text = {
@@ -287,17 +286,10 @@ vim.diagnostic.config({
   severity_sort = true,
 })
 
-vim.api.nvim_create_autocmd("CursorHold", {
-  callback = function()
-    if require("kaizen.diagnostics").has_open_documentation() then
-      return
-    end
+vim.pack.add({ "https://github.com/rachartier/tiny-inline-diagnostic.nvim" })
 
-    vim.diagnostic.open_float(nil, {
-      scope = "line",
-      focus = false,
-    })
-  end,
+require("tiny-inline-diagnostic").setup({
+  preset = "modern",
 })
 
 map("n", "<leader>ec", function()

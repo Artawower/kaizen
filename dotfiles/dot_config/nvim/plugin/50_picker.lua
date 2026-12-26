@@ -129,7 +129,7 @@ Snacks.setup({
       hidden = { "preview" },
       preview = "main",
       layout = {
-        height = 0.45,
+        height = 0.35,
       },
     },
     main = { current = true },

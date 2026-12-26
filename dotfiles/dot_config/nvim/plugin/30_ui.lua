@@ -254,6 +254,7 @@ vim.pack.add({
 
 
 require("noice").setup({
+  stages = "static",
   lsp = {
     -- override markdown rendering so that **cmp** and other plugins use **Treesitter**
     override = {
@@ -271,6 +272,7 @@ require("noice").setup({
     lsp_doc_border = false,       -- add a border to hover docs and signature help
   },
 })
+
 
 vim.keymap.set({ "n", "x" }, "<leader>oM", function()
   require('noice').cmd("snacks")
