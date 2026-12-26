@@ -4,12 +4,17 @@
   "quietStartup": "header",
   "externalEditor": "emacsclient -nw",
   "enableSkillCommands": true,
-  "enabledModels": ["claude-bridge/*", "openai-codex/*"],
+  "enabledModels": [
+    "claude-bridge/*",
+    "openai-codex/*"
+  ],
   "tuiMode": "fullscreen",
   "packages": [
     {
       "source": "npm:@estebanforge/pi-antigravity-bridge",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     "npm:@tmustier/pi-usage-extension",
     "npm:@fenlyin/pi-subscription-usage",
@@ -17,7 +22,9 @@
     "-builtin:usage",
     {
       "source": "npm:@thesethrose/pi-zai-provider",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     {
       "source": "npm:pi-alibaba-models",
@@ -30,13 +37,20 @@
     "npm:pi-claude-bridge",
     {
       "source": "npm:pi-opencode-bridge",
-      "extensions": ["-index.ts"]
+      "extensions": [
+        "-index.ts"
+      ]
     },
     "git:github.com/Artawower/pi-servitors",
     {
       "source": "npm:pi-lens",
-      "extensions": ["+index.ts"],
-      "skills": ["+skills/ast-grep/SKILL.md", "+skills/lsp-navigation/SKILL.md"]
+      "extensions": [
+        "+index.ts"
+      ],
+      "skills": [
+        "+skills/ast-grep/SKILL.md",
+        "+skills/lsp-navigation/SKILL.md"
+      ]
     },
     "npm:pi-secret-guard",
     "npm:pi-notify",
@@ -48,7 +62,9 @@
     "npm:pi-prompt-template-model",
     {
       "source": "npm:@dietrichgebert/ponytail",
-      "skills": ["!skills/ponytail/SKILL.md"]
+      "skills": [
+        "!skills/ponytail/SKILL.md"
+      ]
     },
     "npm:@tomooshi/condensed-milk-pi",
     "npm:billion-context",
@@ -70,18 +86,22 @@
   "autocompleteMaxVisible": 3,
   "theme": "catppuccin-latte/catppuccin-mocha",
   "servitors": {
-    "extensions": ["npm:@tian.zuo/pi-antigravity"]
+    "extensions": [
+      "npm:@tian.zuo/pi-antigravity"
+    ]
   },
-  "extensions": ["-builtin:usage"],
-  "lastChangelogVersion": "1.4.0",
+  "extensions": [
+    "-builtin:usage"
+  ],
+  "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.3",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.12",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.7.0",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"npm:@tomooshi/condensed-milk-pi\",\"scope\":\"user\"}": "1.14.0",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"git:github.com/MasuRii/pi-tool-display\",\"scope\":\"user\"}": "0.5.0",
-    "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.10.2",
+    "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.11.0",
     "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0"
   }
 }
