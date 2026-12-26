@@ -1,6 +1,3 @@
--- Selection helpers: Helix-style insert/append around a selection, search for
--- the selected text, treesitter node picking.
-
 local M = {}
 
 --- Insert before / append after the current Visual selection.
@@ -73,19 +70,6 @@ function M.search()
   vim.o.hlsearch = true
 
   vim.cmd("normal! n")
-end
-
---- Label the treesitter node under the cursor and its parents (nvim-treehopper);
---- pressing a label selects that node. Also works as an operator target.
-function M.pick_node()
-  require("lz.n").trigger_load("nvim-treehopper")
-
-  -- treehopper starts its own selection with `v`, which would toggle an active one off
-  if vim.fn.mode():match("^[vV\22]") then
-    vim.cmd("normal! \27")
-  end
-
-  require("tsht").nodes()
 end
 
 return M

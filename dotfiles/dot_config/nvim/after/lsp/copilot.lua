@@ -1,4 +1,4 @@
--- GitHub Copilot (currently not enabled: see the server list in plugin/70_lsp.lua).
+-- GitHub Copilot (currently not enabled: see the server list in plugin/40_lsp.lua).
 return {
   filetypes = {
     "python",

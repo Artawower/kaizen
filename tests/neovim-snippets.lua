@@ -37,8 +37,8 @@ local ok, err = xpcall(function()
   })
   vim.g.mapleader = " "
   vim.pack.add = function() end
-  dofile(root .. "/dotfiles/dot_config/nvim/plugin/20_keymaps.lua")
-  dofile(root .. "/dotfiles/dot_config/nvim/plugin/50_picker.lua")
+  dofile(root .. "/dotfiles/dot_config/nvim/plugin/12_snacks.lua")
+  dofile(root .. "/dotfiles/dot_config/nvim/plugin/32_search.lua")
   local Snacks = require("snacks")
   local buffer = vim.api.nvim_get_current_buf()
   vim.api.nvim_buf_set_name(buffer, directory .. "/original.lua")

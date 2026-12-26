@@ -37,7 +37,6 @@ end
 
 --- Pick a window with labels (nvim-window-picker) and focus it.
 function M.pick()
-  require("lz.n").trigger_load("nvim-window-picker")
   local win = require("window-picker").pick_window()
 
   if win then

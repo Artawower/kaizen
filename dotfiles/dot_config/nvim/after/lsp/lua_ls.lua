@@ -1,5 +1,5 @@
 -- Lua: `vim` as a known global. The Neovim runtime and the plugins you require are added
--- to the workspace library by lazydev.nvim (plugin/70_lsp.lua).
+-- to the workspace library by lazydev.nvim (plugin/40_lsp.lua).
 return {
   settings = {
     Lua = {

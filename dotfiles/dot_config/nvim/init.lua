@@ -3,4 +3,6 @@ vim.loader.enable()
 vim.g.mapleader = " "
 vim.g.loaded_python3_provider = 0
 
-vim.pack.add({ "https://github.com/lumen-oss/lz.n" })
+local pack = require("kaizen.pack")
+pack.add("lumen-oss/lz.n")
+pack.add("nvim-lua/plenary.nvim")

@@ -12,13 +12,7 @@ vim.pack.add = function(specs)
     end
   end
 end
-for _, name in ipairs({ "nvim-ts-autotag", "mini.surround", "bento", "blink.cmp" }) do
-  package.loaded[name] = { setup = function() end, get_lsp_capabilities = function(caps) return caps end }
-end
-package.loaded["bento.api"] = setmetatable({ actions = {} }, {
-  __index = function() return function() end end,
-})
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/40_editing.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/42_formatting.lua")
 configure()
 local conform = require("conform")
 local directory = vim.fn.tempname()

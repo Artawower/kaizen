@@ -7,15 +7,22 @@ vim.o.hidden = true
 vim.g.mapleader = " "
 vim.pack.add = function() end
 package.loaded["lz.n"] = { load = function() end, trigger_load = function() end }
+package.loaded.bento = { setup = function() end }
+package.loaded["bento.api"] = setmetatable({ actions = {} }, {
+  __index = function() return function() end end,
+})
 local directory = vim.fn.tempname() .. " picker project"
 vim.fn.mkdir(directory .. "/nested", "p")
+vim.fn.mkdir(directory .. "/.jj", "p")
 directory = vim.uv.fs_realpath(directory)
 package.loaded["project"] = { get_project_root = function() return directory end }
 for _, name in ipairs({ "before.ts", "modified.ts", "stable.ts" }) do
   vim.fn.writefile({ "original " .. name }, directory .. "/" .. name)
 end
 vim.cmd.cd(vim.fn.fnameescape(directory .. "/nested"))
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/50_picker.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/12_snacks.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/31_buffers.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/32_search.lua")
 local Snacks = require("snacks")
 
 local function edit(name)

@@ -1,5 +1,3 @@
--- Diagnostic helpers: documentation-window check, copying, range queries.
-
 local M = {}
 
 --- "12:5 [ERROR] message"
@@ -7,20 +5,6 @@ function M.format(d)
   local severity = vim.diagnostic.severity[d.severity] or "UNKNOWN"
 
   return string.format("%d:%d [%s] %s", d.lnum + 1, d.col + 1, severity, d.message)
-end
-
---- True when a hover / signature-help window for the current buffer is open.
-function M.has_open_documentation()
-  local bufnr = vim.api.nvim_get_current_buf()
-
-  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if vim.w[win]["textDocument/hover"] == bufnr
-        or vim.w[win]["textDocument/signatureHelp"] == bufnr then
-      return true
-    end
-  end
-
-  return false
 end
 
 --- Copy the message of the diagnostic under the cursor (or the first one on the line).

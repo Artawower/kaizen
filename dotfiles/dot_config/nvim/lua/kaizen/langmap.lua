@@ -1,14 +1,3 @@
--- Russian keyboard layout support.
---
--- `langmap` makes Normal-mode commands (dd, yy, w, ...) work while the Russian
--- layout is active, but Neovim does NOT apply it to the left-hand side of a
--- mapping, so `<leader>ff` would not fire from `<leader>уу`.
--- To cover that, `kaizen.keymap.map` asks `to_cyrillic` for the Russian twin of every
--- `<leader>` / `<D-x>` key, so a mapping is written once, in Latin.
---
--- This table is the single source of truth for both. It matches the physical
--- keys of the Latin layout in use (Colemak-style: ф = a, к = p, ...).
-
 local M = {}
 
 -- cyrillic character -> latin character on the same physical key
@@ -84,25 +73,36 @@ local function transliterate(text)
   return table.concat(chars)
 end
 
---- Russian twin of a mapping key, or nil when there is nothing to translate.
---- Handles `<leader>...` sequences and Cmd keys like `<D-e>`.
----@param key string
----@return string|nil
 function M.to_cyrillic(key)
-  local twin
+  local leader = key:match("^<leader>(.+)$")
+  if leader then
+    return "<leader>" .. transliterate(leader)
+  end
+  local modifiers, char = key:match("^<([CDMS%-]+%-)(.)>$")
+  if modifiers then
+    return "<" .. modifiers .. transliterate(char) .. ">"
+  end
+end
 
-  local leader_rest = key:match("^<leader>(.+)$")
-  if leader_rest then
-    twin = "<leader>" .. transliterate(leader_rest)
-  else
-    local char = key:match("^<D%-(.)>$")
-    if char then
-      twin = "<D-" .. transliterate(char) .. ">"
+function M.map_control_alias(mode, lhs, buffer)
+  local char = lhs:match("^<C%-(.+)>$")
+  local latin = cyrillic_to_latin[char]
+  if not latin or not latin:match("^%l$") or vim.o.langmap == "" then
+    return
+  end
+
+  local function map_translated_key()
+    for _, m in ipairs(type(mode) == "table" and mode or { mode }) do
+      local mapping = vim.fn.maparg(lhs, m, false, true)
+      mapping.lhsraw = mapping.lhsraw:gsub(char, latin)
+      vim.fn.mapset(mapping)
     end
   end
 
-  if twin and twin ~= key then
-    return twin
+  if type(buffer) == "number" and buffer ~= 0 and buffer ~= vim.api.nvim_get_current_buf() then
+    vim.api.nvim_buf_call(buffer, map_translated_key)
+  else
+    map_translated_key()
   end
 end
 

@@ -4,19 +4,28 @@ vim.g.mapleader = " "
 local plugins = {}
 vim.pack.add = function(specs)
   for _, spec in ipairs(specs) do
-    if type(spec) == "table" then plugins[spec.src] = spec end
+    if type(spec) == "table" then
+      assert(not plugins[spec.src], "Duplicate package " .. spec.src)
+      plugins[spec.src] = spec
+    end
   end
 end
 package.loaded["lz.n"] = { load = function() end, trigger_load = function() end }
-for _, name in ipairs({ "snacks", "nvim-ts-autotag", "mini.surround", "bento", "blink.cmp", "auto-session", "project", "octo" }) do
+for _, name in ipairs({
+  "flash", "sniprun", "tiny-inline-diagnostic", "yanky", "origami", "time-machine", "vimoi",
+  "snacks", "nvim-ts-autotag", "mini.surround", "bento", "blink.cmp", "auto-session", "project",
+  "octo", "lualine", "noice",
+}) do
   package.loaded[name] = { setup = function() end, get_lsp_capabilities = function(caps) return caps end }
 end
 package.loaded["bento.api"] = setmetatable({ actions = {} }, {
   __index = function() return function() end end,
 })
-for _, file in ipairs({ "20_keymaps", "40_editing", "50_picker", "60_projects", "70_lsp", "80_vcs", "90_debug", "95_ai", "98_notes" }) do
-  dofile(root .. "/dotfiles/dot_config/nvim/plugin/" .. file .. ".lua")
+package.loaded["vim._core.ui2"] = { enable = function() end }
+for _, file in ipairs(vim.fn.glob(root .. "/dotfiles/dot_config/nvim/plugin/*.lua", false, true)) do
+  if not file:match("10_appearance.lua$") then dofile(file) end
 end
+assert(not plugins["https://github.com/mfussenegger/nvim-treehopper"])
 
 local aliases = {}
 local latin = vim.fn.split("`qwfpgjluy;[]arstdhneio'zxcvbkm,.", "\\zs")
@@ -50,7 +59,7 @@ for _, mode in ipairs({ "n", "x" }) do
     end
   end
 end
-assert(#inventory > 80, "Leader inventory is unexpectedly small: " .. #inventory)
+assert(#inventory >= 109, "Leader inventory is unexpectedly small: " .. #inventory)
 local hit
 for index, entry in ipairs(inventory) do
   for _, key in ipairs({ entry.latin, entry.russian }) do
@@ -76,7 +85,7 @@ package.loaded.oil = {
 }
 plugins["https://github.com/stevearc/oil.nvim"].data.after()
 for key, mapping in pairs(oil_keys) do
-  vim.keymap.set("n", key, mapping.callback, { buffer = 0 })
+  if type(mapping) == "table" then vim.keymap.set("n", key, mapping.callback, { buffer = 0 }) end
 end
 for _, pair in ipairs({ { " sd", " вп" }, { " sn", " во" } }) do
   feed(pair[1])
@@ -86,4 +95,25 @@ for _, pair in ipairs({ { " sd", " вп" }, { " sn", " во" } }) do
   assert(vim.deep_equal(sorted, expected), "Oil sorting differs between layouts")
 end
 print("PASS: lazy buffer-local Oil leader aliases")
+local selected
+local function mark(action)
+  return function() selected = action end
+end
+package.loaded["vimoi.lsp"] = setmetatable({}, { __index = function(_, action) return mark(action) end })
+vim.bo.filetype = "gotmpl"
+for _, case in ipairs({
+  { " lh", " гр", "hover" },
+  { "v la", "v гф", "code_action" },
+  { "gD", "еП", "declaration" },
+  { "i<C-s>", "i<C-в>", "signature_help" },
+}) do
+  for _, keys in ipairs({ case[1], case[2] }) do
+    selected = nil
+    feed("<Esc>" .. keys .. "<Esc>")
+    assert(selected == case[3], "Wrong template binding: " .. keys)
+  end
+end
+vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(true, false))
+assert(vim.fn.maparg(" гр", "n", false, true).buffer == 0)
+print("PASS: template overrides are bilingual and buffer-local")
 vim.cmd("qa!")

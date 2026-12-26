@@ -9,9 +9,7 @@ vim.fn.setreg = function(register, value)
   copied = value
 end
 vim.notify = function() end
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/20_keymaps.lua")
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/70_lsp.lua")
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/95_ai.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/70_ai.lua")
 local directory = vim.fn.tempname()
 vim.fn.mkdir(directory .. "/.jj", "p")
 vim.fn.mkdir(directory .. "/src", "p")

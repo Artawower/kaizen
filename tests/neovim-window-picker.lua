@@ -11,7 +11,7 @@ vim.pack.add = function(specs)
   end
 end
 package.loaded["lz.n"] = { load = function() end, trigger_load = function() end }
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/20_keymaps.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/21_windows.lua")
 configure()
 local picker = require("window-picker")
 local candidates, draws, notification

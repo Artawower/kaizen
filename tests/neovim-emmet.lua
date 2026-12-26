@@ -14,9 +14,10 @@ vim.pack.add = function(specs)
   end
 end
 vim.g.mapleader = " "
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/20_keymaps.lua")
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/40_editing.lua")
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/50_picker.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/21_windows.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/22_editing.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/12_snacks.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/32_search.lua")
 
 local function feed(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "xt", false)

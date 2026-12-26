@@ -16,7 +16,7 @@ vim.pack.add = function(specs)
     end
   end
 end
-dofile(root .. "/dotfiles/dot_config/nvim/plugin/40_editing.lua")
+dofile(root .. "/dotfiles/dot_config/nvim/plugin/22_editing.lua")
 
 local function type_keys(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "xt", false)

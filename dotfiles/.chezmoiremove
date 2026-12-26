@@ -1,5 +1,17 @@
 .emacs.d/layout-override.el
 .config/nvim/lua/kaizen.lua
+.config/nvim/plugin/0_custom.lua
+.config/nvim/plugin/10_options.lua
+.config/nvim/plugin/20_keymaps.lua
+.config/nvim/plugin/30_ui.lua
+.config/nvim/plugin/40_editing.lua
+.config/nvim/plugin/50_picker.lua
+.config/nvim/plugin/60_projects.lua
+.config/nvim/plugin/70_lsp.lua
+.config/nvim/plugin/80_vcs.lua
+.config/nvim/plugin/90_debug.lua
+.config/nvim/plugin/95_ai.lua
+.config/nvim/plugin/98_notes.lua
 .config/helix/kaizen.scm
 .config/helix/keys-colemak.toml
 .config/helix/keys-qwerty.toml
