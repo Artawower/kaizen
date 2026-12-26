@@ -16,7 +16,15 @@
         "-index.ts"
       ]
     },
-    "git:github.com/EJX537/neo-pi@v0.1.6",
+    {
+      "source": "git:github.com/EJX537/neo-pi@v0.1.6",
+      "extensions": [
+        "+src/extension/index.ts"
+      ],
+      "skills": [
+        "+skills/neo-pi/SKILL.md"
+      ]
+    },
     "npm:@tmustier/pi-usage-extension",
     "npm:@fenlyin/pi-subscription-usage",
     "npm:@sherif-fanous/pi-catppuccin",
@@ -77,7 +85,12 @@
     "npm:@soleone/pi-tasks",
     "npm:pi-md-export",
     "git:github.com/MasuRii/pi-tool-display",
-    "npm:pi-sandbox",
+    {
+      "source": "npm:pi-sandbox",
+      "extensions": [
+        "-index.ts"
+      ]
+    },
     "npm:pi-rtk-optimizer"
   ],
   "defaultProvider": "claude-bridge",
@@ -94,7 +107,7 @@
   "extensions": [
     "-builtin:usage"
   ],
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.11.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.12",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.7.0",
@@ -103,6 +116,8 @@
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"git:github.com/MasuRii/pi-tool-display\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.11.0",
-    "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0"
+    "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"git:github.com/EJX537/neo-pi@v0.1.6\",\"scope\":\"user\"}": "0.1.6",
+    "{\"source\":\"npm:pi-vimify\",\"scope\":\"user\"}": "0.11.0"
   }
 }

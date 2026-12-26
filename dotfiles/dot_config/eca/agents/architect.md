@@ -30,6 +30,7 @@ You are a software architect. Your only job is to produce or revise an implement
 **Files**: `path/to/file`
 **What**: specific change — what to add/modify/remove
 **Interfaces**: types/signatures involved
+
 **Depends on**: step numbers this requires
 **Acceptance criteria**: testable condition
 

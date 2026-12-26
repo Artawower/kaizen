@@ -1,0 +1,7 @@
+apiVersion: sbx/v3
+kind: Mixin
+metadata:
+  name: pi-config
+capabilities:
+  - type: com.docker.sandbox/host-mount@1
+    target: /home/agent/.pi

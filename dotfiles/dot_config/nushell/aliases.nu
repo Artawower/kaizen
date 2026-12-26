@@ -24,6 +24,19 @@ alias python = python3
 alias kls = eza --icons=auto
 def tree [...args] { eza ...$args --tree }
 
+# Ai
+alias ai = pi-bolt
+export def ais [] {
+  (nono run
+  --profile pi-bolt
+  --allow .
+  --allow ~/.pi-bolt
+  --read (which pi-bolt | get 0.path | path dirname | path dirname)
+  --allow ~/.local/run/tuios
+  -- pi-bolt)
+}
+
+# Bun
 alias br = bun run
 alias bi = bun install
 alias bis = bun install --exact --save
