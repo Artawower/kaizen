@@ -5068,7 +5068,7 @@ Automatically creates parent directories if needed."
 (setq org-stat-daily-note-function
          (lambda (time) (expand-file-name (format-time-string "daily/%Y-%m-%d.org" time) org-directory))
          org-stat-daily-note-create-function
-         (lambda (time) (org-node-seq-goto "d" (format-time-string "%Y-%m-%d" time))))
+         #'my/org-node-daily-goto)
 #+END_SRC
 
 ** Visit org agenda files
@@ -5428,6 +5428,9 @@ Use value from effort for pomodoro timers
         (list (file-truename my/org-roam-dir)))
   (org-mem-updater-mode 1))
 
+(dolist (fn '(org-node-seq-goto org-node-seq-capture-target org-node-seq-create-roam-daily))
+  (autoload fn "org-node-seq"))
+
 (use-package org-node
   :after org-mem
   :bind
@@ -5464,12 +5467,17 @@ Use value from effort for pomodoro timers
 #+END_SRC
 *** Quick jump to today note
 #+BEGIN_SRC emacs-lisp :results silent
- (defun my/daily-note ()
-     "Quickly jump to today daily note"
-     (interactive)
-     (let ((org-node-file-timestamp-format "")
-           (org-node-file-slug-fn #'identity))
-       (org-node-seq-goto "d" (format-time-string "%Y-%m-%d"))))
+(defun my/org-node-daily-goto (&optional time)
+  "Visit or create the daily note for TIME."
+  (require 'org-node-seq)
+  (let ((org-node-file-timestamp-format "")
+        (org-node-file-slug-fn #'identity))
+    (org-node-seq-goto "d" (format-time-string "%Y-%m-%d" time))))
+
+(defun my/daily-note ()
+  "Quickly jump to today daily note"
+  (interactive)
+  (my/org-node-daily-goto))
 #+END_SRC
 ** Orgnote. Roam publisher for second brain project
 My own package for publish roam files
