@@ -40,6 +40,11 @@ local inside_tuios = vim.env.TUIOS_ENV == "1"
 local Snacks = require("snacks")
 local map = require("kaizen.keymap").map
 
+local function project_root()
+  local root = vim.fs.root(vim.fn.getcwd(), { ".git", ".jj" })
+  return root or require("project").get_project_root() or vim.fn.getcwd()
+end
+
 Snacks.setup({
   statuscolumn = {
     enabled = false,
@@ -55,6 +60,30 @@ Snacks.setup({
   },
   winbar = {
     enabled = false,
+  },
+  dashboard = {
+    enabled = true,
+    preset = {
+      header = table.concat({
+        "  ███╗   ██╗██╗   ██╗██╗███╗   ███╗",
+        "  ████╗  ██║██║   ██║██║████╗ ████║",
+        "  ██╔██╗ ██║██║   ██║██║██╔████╔██║",
+        "  ██║╚██╗██║╚██╗ ██╔╝██║██║╚██╔╝██║",
+        "  ██║ ╚████║ ╚████╔╝ ██║██║ ╚═╝ ██║",
+        "  ╚═╝  ╚═══╝  ╚═══╝  ╚═╝╚═╝     ╚═╝",
+      }, "\n"),
+      keys = {
+        { icon = "", key = "f", desc = "files", action = ":lua Snacks.dashboard.pick('files')" },
+        { icon = "", key = "g", desc = "grep", action = ":lua Snacks.dashboard.pick('live_grep')" },
+        { icon = "", key = "r", desc = "recent", action = ":lua Snacks.dashboard.pick('oldfiles')" },
+        { icon = "", key = "c", desc = "config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
+        { icon = "󰅚", key = "q", desc = "quit", action = ":qa" },
+      },
+    },
+    sections = {
+      { section = "header", padding = 1 },
+      { section = "keys",   gap = 1,    padding = 1 },
+    },
   },
   picker = {
     enabled = true,
@@ -138,13 +167,14 @@ Snacks.setup({
 
 require("kaizen.external_open").setup(video_extensions)
 
+-- Dashboard
+map("n", "<leader>od", function()
+  Snacks.dashboard.open()
+end, {
+  desc = "Open dashboard",
+})
+
 -- Find
-
-local function project_root()
-  local root = vim.fs.root(vim.fn.getcwd(), { ".git", ".jj" })
-
-  return root or require("project").get_project_root() or vim.fn.getcwd()
-end
 
 -- Files
 map("n", "<leader>ff", function()
@@ -173,10 +203,6 @@ map("n", "<leader>fF", function()
 end, {
   desc = "Find project files",
 })
-
-
-
-
 
 -- Grep
 map({ "n", "x" }, "<leader>/", function()
@@ -380,8 +406,7 @@ end, {
 
 map({ "n", "x" }, "<leader>oF", function()
   Snacks.explorer({ cwd = vim.fn.expand("%:p:h") ~= "" and vim.fn.expand("%:p:h") or vim.fn.getcwd() })
-end, { desc = 'Explorer' })
-
+end, { desc = "Explorer" })
 
 -- Scratch note
 -- vim.keymap.set({ "n", "x" }, "<leader>L", function()

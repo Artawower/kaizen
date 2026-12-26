@@ -459,3 +459,55 @@ vim.pack.add({
 require("origami").setup({})
 
 -- Developer tools: plugin viewer, compile mode, database UI --------------
+
+-- Dotfiles manager Chezmoi
+vim.pack.add({ "https://github.com/dirichy/vimoi.nvim" })
+require("vimoi").setup({
+  keymaps = {
+    files = "<leader>cf",
+    toggle = "<leader>ct",
+    diff = "<leader>cd",
+    preview = "<leader>cp",
+    refresh = "<leader>cr",
+    cancel_command = "<leader>cx",
+    format = "<leader>F",
+  },
+  format = {
+    formatter = function(bufnr)
+      local err
+      local ran = require("conform").format({ bufnr = bufnr, async = false }, function(message)
+        err = message
+      end)
+      return not ran or err == nil
+    end,
+    format_on_save = true,
+  },
+  -- diagnostics = { host = false },
+  -- chezmoi_source_dir = "~/dotfiles",
+  -- chezmoi_config_path = "~/.config/chezmoi/chezmoi.yaml",
+})
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "gotmpl",
+  callback = function(ev)
+    local lsp = require("vimoi.lsp")
+    local opts = { buffer = ev.buf }
+
+    vim.keymap.set("n", "<leader>lh", lsp.hover, opts)
+    vim.keymap.set("n", "gd", lsp.definition, opts)
+    vim.keymap.set("n", "gD", lsp.declaration, opts)
+    vim.keymap.set("n", "gt", lsp.type_definition, opts)
+    vim.keymap.set("n", "gi", lsp.implementation, opts)
+    vim.keymap.set("n", "gr", lsp.references, opts)
+    vim.keymap.set("n", "<leader>lr", lsp.rename, opts)
+    vim.keymap.set({ "n", "x" }, "<leader>la", lsp.code_action, opts)
+    vim.keymap.set("n", "gO", lsp.document_symbol, opts)
+    vim.keymap.set("i", "<C-s>", lsp.signature_help, opts)
+  end,
+})
+
+vim.filetype.add({
+  pattern = {
+    [".*/chezmoi/.*%.tmpl"] = "gotmpl",
+    [".*/dotfiles/.*%.tmpl"] = "gotmpl",
+  },
+})

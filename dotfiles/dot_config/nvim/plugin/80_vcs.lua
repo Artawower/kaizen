@@ -232,3 +232,8 @@ require("octo").setup({
 vim.pack.add({
   "https://github.com/martindur/zdiff.nvim",
 })
+
+
+vim.keymap.set({ "n", "x" }, "<leader>vD", function()
+  Snacks.picker.git_diff({ layout = { preset = "ivy", layout = { height = 0.2 } } })
+end)
