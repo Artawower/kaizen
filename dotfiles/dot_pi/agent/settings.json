@@ -16,6 +16,7 @@
         "-index.ts"
       ]
     },
+    "git:github.com/EJX537/neo-pi@v0.1.6",
     "npm:@tmustier/pi-usage-extension",
     "npm:@fenlyin/pi-subscription-usage",
     "npm:@sherif-fanous/pi-catppuccin",
