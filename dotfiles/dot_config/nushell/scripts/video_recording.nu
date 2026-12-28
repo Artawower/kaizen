@@ -1,6 +1,6 @@
 const RECORDING_FONT_SIZE = 26
 const RECORDING_BLUR_RADIUS = 0
-const RECORDING_GAPS = [50 4 52 4]
+const OBS_OUTPUT_WIDTH = 1280
 const GHOSTTY_CONFIG = "~/.config/ghostty/config"
 
 const CAVA_MARGIN_BOTTOM = 96
@@ -96,13 +96,30 @@ def start-cava-panel [] {
     | str trim
 }
 
-export def main [] {
+def recording-gaps [size: record, padding_px: int] {
+    let output_height = $OBS_OUTPUT_WIDTH * 9 / 16
+    if $padding_px < 0 or 2 * $padding_px >= $output_height {
+        error make {msg: "Padding must be non-negative and less than half the OBS output height"}
+    }
+
+    let scale = ([($size.width / $OBS_OUTPUT_WIDTH) ($size.height / $output_height)] | math min)
+    let padding = $padding_px * $scale
+    let horizontal = (($size.width - $OBS_OUTPUT_WIDTH * $scale) / 2 + $padding | math round)
+    let vertical = (($size.height - $output_height * $scale) / 2 + $padding | math round)
+    [$vertical $horizontal $vertical $horizontal]
+}
+
+export def main [
+    --padding: int = 12
+] {
     let state_file = "/tmp/rift-recording-state"
 
     let recording = ($state_file | path exists)
 
     if not $recording {
-        if not (rift config set-outer-gaps ...$RECORDING_GAPS) { return }
+        let size = (^rift-cli query displays | from json | where is_active_context | first | get frame.size)
+        let gaps = (recording-gaps $size $padding)
+        if not (rift config set-outer-gaps ...$gaps) { return }
 
         let state = {
             ghostty_font_size: (ghostty-font-size)
