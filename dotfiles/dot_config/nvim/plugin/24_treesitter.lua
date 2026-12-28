@@ -84,4 +84,8 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 pack.add("chrisgrieser/nvim-origami")
-require("origami").setup({})
+require("origami").setup({
+  autoFold = {
+    enabled = false,
+  },
+})

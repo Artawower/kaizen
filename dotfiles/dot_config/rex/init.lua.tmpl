@@ -17,6 +17,9 @@ local pane_home = "{{ .chezmoi.homeDir }}"
 local pane_state_dir = pane_home .. "/.local/state/rex"
 local pane_history_path = pane_state_dir .. "/pane-history.json"
 local pane_terminal = "com.superlogical.terminal"
+local rex_bin = pane_home .. "/.local/bin/rex"
+local configured_shell = "{{ $shell }}"
+local configured_shell_name = "{{ .terminal.shell }}"
 local jump_script = pane_home .. "/.config/rex/jump.py"
 
 local function pane_history()
@@ -176,6 +179,57 @@ rex.action{
       layout = { block = { flavor = "com.superlogical.terminal.shell", label = "scratch", options = { shell = "{{ $shell }}", cwd = cwd } } },
     }
     if err then error(err, 0) end
+  end,
+}
+
+rex.action{
+  name = "scrollback_edit",
+  title = "Edit Scrollback in $EDITOR",
+  run = function(ctx)
+    if not ctx.session_id or not ctx.block_id then return end
+    local tmp, tmp_err = rex.exec({ "mktemp", "/tmp/rex-scrollback.XXXXXX" })
+    if not tmp or not tmp.ok then error(tmp_err or (tmp and tmp.stderr) or "mktemp failed", 0) end
+    local path = tmp.stdout:gsub("%s+$", "")
+    local cap, cap_err = rex.exec({
+      "sh", "-c",
+      '"$1" capture -s "$2" -b "$3" --trim --unwrap > "$4"',
+      "sh", rex_bin, ctx.session_id, ctx.block_id, path,
+    })
+    if not cap or not cap.ok then
+      rex.exec({ "rm", "-f", path })
+      error(cap_err or (cap and cap.stderr) or "capture failed", 0)
+    end
+    local command = {
+      "/bin/sh", "-lc",
+      'trap \'rm -f "$1"\' EXIT INT TERM HUP; "${VISUAL:-${EDITOR:-vi}}" "$1"',
+      "sh", path,
+    }
+    if configured_shell_name == "nu" then
+      command = {
+        configured_shell, "-l", "-c",
+        'let e = ($env.VISUAL? | default ($env.EDITOR? | default "vi") | split row " "); try { run-external $e.0 ...($e | skip 1) "' .. path .. '" }; rm -f "' .. path .. '"',
+      }
+    end
+    local _, win_err = rex.session.new_layer{
+      session_id = ctx.session_id,
+      bounds = { 0, 0, 1, 1 },
+      focus = true,
+      layout = {
+        block = {
+          flavor = "com.superlogical.terminal.shell",
+          label = "scrollback",
+          options = {
+            shell = "none",
+            command = command,
+            exit = { on_completion = true },
+          },
+        },
+      },
+    }
+    if win_err then
+      rex.exec({ "rm", "-f", path })
+      error(win_err, 0)
+    end
   end,
 }
 
@@ -365,8 +419,8 @@ rex.bind("ctrl+b>p", "focus_keep_zoom", { direction = "previous" })
 rex.bind("ctrl+[KeyB]>[KeyR]", "focus_keep_zoom", { direction = "previous" })
 rex.bind("ctrl+b>shift+tab", "focus_keep_zoom", { direction = "previous" })
 rex.bind("ctrl+b>=", "pane.balance")
-rex.bind("ctrl+b>shift+e", "pane.balance")
-rex.bind("ctrl+[KeyB]>shift+[KeyK]", "pane.balance")
+rex.bind("ctrl+b>shift+e", "scrollback_edit")
+rex.bind("ctrl+[KeyB]>shift+[KeyK]", "scrollback_edit")
 rex.bind("ctrl+b>[", "pane.copy_mode.enter")
 rex.bind("ctrl+[KeyB]>[BracketLeft]", "pane.copy_mode.enter")
 rex.bind("ctrl+b>s", "pane.copy_mode.enter")

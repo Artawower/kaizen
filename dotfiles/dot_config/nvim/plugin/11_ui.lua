@@ -115,11 +115,24 @@ require("lualine").setup({
 })
 
 pack.add("MunifTanjim/nui.nvim")
-pack.add("rcarriga/nvim-notify")
 pack.add("folke/noice.nvim")
 require("noice").setup({
-  stages = "static",
+  notify = {
+    view = "mini",
+  },
+  views = {
+    mini = {
+      timeout = 2000,
+      position = {
+        row = -2,
+        col = "100%",
+      },
+    },
+  },
   lsp = {
+    signature = {
+      enabled = false,
+    },
     override = {
       ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
       ["vim.lsp.util.stylize_markdown"] = true,
