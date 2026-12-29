@@ -28,11 +28,11 @@ pack.add("rachartier/tiny-inline-diagnostic.nvim")
 require("tiny-inline-diagnostic").setup({ preset = "modern" })
 
 bind.n({
-  { { "]d", "<C-j>" }, function() vim.diagnostic.jump({ count = 1 }) end, "Next diagnostic" },
+  { { "]d", "<C-j>" }, function() vim.diagnostic.jump({ count = 1 }) end,  "Next diagnostic" },
   { { "[d", "<C-k>" }, function() vim.diagnostic.jump({ count = -1 }) end, "Previous diagnostic" },
-  { "<leader>ec", diagnostics.copy_current, "Copy diagnostic" },
-  { "<leader>eC", diagnostics.copy_all, "Copy all diagnostics" },
-  { "<leader>ld", function() Snacks.picker.diagnostics_buffer() end, "Diagnostics" },
+  { "<leader>ec",      diagnostics.copy_current,                           "Copy diagnostic" },
+  { "<leader>eC",      diagnostics.copy_all,                               "Copy all diagnostics" },
+  { "<leader>ld",      function() Snacks.picker.diagnostics_buffer() end,  "Diagnostics" },
 })
 
 pack.add("folke/trouble.nvim", { cmd = "Trouble", after = pack.setup("trouble") })
@@ -43,7 +43,7 @@ end
 
 local quicker = {
   keys = {
-    { ">", expand_context, desc = "Expand context" },
+    { ">", expand_context,                               desc = "Expand context" },
     { "<", function() require("quicker").collapse() end, desc = "Collapse context" },
   },
 }
@@ -59,3 +59,9 @@ local function toggle_quickfix()
 end
 
 bind.n({ { "<leader>el", toggle_quickfix, "Quickfix" } })
+
+-- Better typescript errors
+vim.pack.add({
+  "https://github.com/jacksonmelcher/pretty-ts-errors.nvim"
+})
+require("pretty-ts-errors").setup({})
