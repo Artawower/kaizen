@@ -33,12 +33,19 @@ models = tomllib.loads((root / 'dotfiles/.chezmoidata.toml').read_text())['model
 packages = [entry if isinstance(entry, str) else entry['source'] for entry in pi['packages']]
 assert len(packages) == len(set(packages))
 assert all(entry.startswith(('npm:', 'git:')) for entry in packages)
-assert packages.count('git:github.com/Artawower/pi-servitors') == 1
+assert 'git:github.com/Artawower/pi-servitors' not in packages
+assert 'servitors' not in pi
+assert 'npm:billion-context' in packages
+assert not {'npm:pi-rtk-optimizer', 'npm:@tomooshi/condensed-milk-pi', 'npm:pi-jj-auto'}.intersection(packages)
+assert '!extensions/orca-*.ts' in pi['extensions']
+assert {'-skills/orchestration/SKILL.md', '-skills/ponytail/SKILL.md'} <= set(pi['skills'])
+ponytail = next(entry for entry in pi['packages'] if isinstance(entry, dict) and entry['source'] == 'npm:@dietrichgebert/ponytail')
+assert {'!skills/ponytail/SKILL.md', '!skills/ponytail-review/SKILL.md'} <= set(ponytail['skills'])
 assert 'npm:pi-open-agents' in packages
 assert 'npm:pi-mermaid' not in packages
 assert 'npm:@singh-gur/pi-usage' not in packages
 assert all('extension' not in entry for entry in pi['packages'] if isinstance(entry, dict))
-assert 'pi-servitors' in (pi_root / 'AGENTS.md').read_text()
+assert 'pi-servitors' not in (pi_root / 'AGENTS.md').read_text()
 assert not (pi_root / 'extensions/swarm-prompt.ts').exists()
 assert not (pi_root / 'agents_old').exists()
 print('PASS: Pi package and orchestration configuration')

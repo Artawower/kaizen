@@ -28,7 +28,6 @@
     "npm:@tmustier/pi-usage-extension",
     "npm:@fenlyin/pi-subscription-usage",
     "npm:@sherif-fanous/pi-catppuccin",
-    "-builtin:usage",
     {
       "source": "npm:@thesethrose/pi-zai-provider",
       "extensions": [
@@ -50,7 +49,6 @@
         "-index.ts"
       ]
     },
-    "git:github.com/Artawower/pi-servitors",
     {
       "source": "npm:pi-lens",
       "extensions": [
@@ -64,18 +62,14 @@
     "npm:pi-secret-guard",
     "npm:pi-notify",
     "npm:pi-session-switch",
-    {
-      "source": "npm:pi-jj-auto",
-      "extensions": "-index.ts"
-    },
     "npm:pi-prompt-template-model",
     {
       "source": "npm:@dietrichgebert/ponytail",
       "skills": [
-        "!skills/ponytail/SKILL.md"
+        "!skills/ponytail/SKILL.md",
+        "!skills/ponytail-review/SKILL.md"
       ]
     },
-    "npm:@tomooshi/condensed-milk-pi",
     "npm:billion-context",
     "npm:@observal/pi-insights",
     "npm:pi-provider-fallback",
@@ -90,8 +84,7 @@
       "extensions": [
         "-index.ts"
       ]
-    },
-    "npm:pi-rtk-optimizer"
+    }
   ],
   "defaultProvider": "claude-bridge",
   "defaultModel": "claude-opus-5-5",
@@ -99,24 +92,22 @@
   "collapseChangelog": true,
   "autocompleteMaxVisible": 3,
   "theme": "catppuccin-latte/catppuccin-mocha",
-  "servitors": {
-    "extensions": [
-      "npm:@tian.zuo/pi-antigravity"
-    ]
-  },
+  "skills": [
+    "-skills/orchestration/SKILL.md",
+    "-skills/ponytail/SKILL.md"
+  ],
   "extensions": [
-    "-builtin:usage"
+    "-builtin:usage",
+    "!extensions/orca-*.ts"
   ],
   "lastChangelogVersion": "1.11.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.12",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.7.0",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
-    "{\"source\":\"npm:@tomooshi/condensed-milk-pi\",\"scope\":\"user\"}": "1.14.0",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"git:github.com/MasuRii/pi-tool-display\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.11.0",
-    "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0",
     "{\"source\":\"git:github.com/EJX537/neo-pi@v0.1.6\",\"scope\":\"user\"}": "0.1.6",
     "{\"source\":\"npm:pi-vimify\",\"scope\":\"user\"}": "0.11.0"
   }
