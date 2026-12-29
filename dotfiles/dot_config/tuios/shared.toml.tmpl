@@ -27,7 +27,7 @@ window_title_style = "plain"
 shared_borders = true
 hide_window_buttons = true
 zen_mode = "mouse"
-dockbar_position = "top"
+dockbar_position = "hidden"
 show_clock = false
 show_cpu = false
 show_ram = false
@@ -168,7 +168,7 @@ toggle_tiling = ["t", "а"]
 unsnap = ["u", "ш"]
 
 [keybindings.system]
-toggle_spotlight = ["B", "И"]
+toggle_spotlight = []
 
 [keybindings.script]
 script_pause = ["ctrl+p", "ctrl+к"]
@@ -234,7 +234,7 @@ prefix_split_vertical = ["v", "|", "\\", "м"]
 prefix_tape = ["T", "А"]
 prefix_toggle_other_rail = ["H", "Р"]
 prefix_toggle_sidebar = ["b", "и"]
-prefix_toggle_spotlight = ["B", "И"]
+prefix_toggle_spotlight = []
 prefix_transfers = ["u", "ш"]
 prefix_window = ["t", "а"]
 prefix_workspace = ["W", "Ц"]
@@ -408,6 +408,20 @@ key = "{{ $layer }}+о"
 type = "shell"
 command = 'tuios popup -s "$TUIOS_SESSION" --width 90% --height 85% --dim 35 -- ~/.config/tuios/jump.py'
 description = "Jump to a workspace or pane by letter"
+
+[[keybindings.command]]
+name = "toggle-dockbar"
+key = "prefix+B"
+type = "shell"
+command = 'tuios set-config --no-save -s "$TUIOS_SESSION" appearance.dockbar_position "$([ "$(tuios get-config -s "$TUIOS_SESSION" appearance.dockbar_position)" = "hidden" ] && echo top || echo hidden)"'
+description = "Toggle dockbar visibility"
+
+[[keybindings.command]]
+name = "toggle-dockbar-ru"
+key = "prefix+И"
+type = "shell"
+command = 'tuios set-config --no-save -s "$TUIOS_SESSION" appearance.dockbar_position "$([ "$(tuios get-config -s "$TUIOS_SESSION" appearance.dockbar_position)" = "hidden" ] && echo top || echo hidden)"'
+description = "Toggle dockbar visibility"
 
 [hooks]
 after-focus-change = ['mkdir -p ~/.local/state && printf "%s\n" "$TUIOS_WINDOW_ID" >> ~/.local/state/tuios-jump.mru']
