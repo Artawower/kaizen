@@ -1,0 +1,21 @@
+{
+  "extends": "ais",
+  "meta": {
+    "name": "ais-dotfiles",
+    "description": "Development plus read-only chezmoi sources and deployed editor and shell settings"
+  },
+  "filesystem": {
+    "read": [
+      "$XDG_DATA_HOME/kaizen/dotfiles",
+      "$XDG_DATA_HOME/chezmoi/dotfiles",
+      "$XDG_CONFIG_HOME/helix",
+      "$XDG_CONFIG_HOME/nvim"
+    ],
+    "read_file": [
+      "$XDG_DATA_HOME/chezmoi/.chezmoiroot",
+      "$XDG_CONFIG_HOME/chezmoi/chezmoi.toml",
+      "$XDG_CONFIG_HOME/nushell/aliases.nu",
+      "$XDG_CONFIG_HOME/nushell/config.nu"
+    ]
+  }
+}

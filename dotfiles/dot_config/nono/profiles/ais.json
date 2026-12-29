@@ -1,0 +1,41 @@
+{
+  "extends": "nolabs-ai/pi",
+  "meta": {
+    "name": "ais",
+    "description": "Pi-Bolt development in the current project"
+  },
+  "groups": {
+    "exclude": ["user_caches_macos", "user_caches_linux"]
+  },
+  "workdir": { "access": "readwrite" },
+  "filesystem": {
+    "read": [
+      "$HOME/.agents/references",
+      "$HOME/.pi-bolt",
+      "$XDG_CONFIG_HOME/jj/repos",
+      "$XDG_DATA_HOME/mise/installs"
+    ],
+    "read_file": [
+      "$HOME/AGENTS.md",
+      "$HOME/.pi-lens/config.json",
+      "$XDG_CONFIG_HOME/billion-context/billion-context.json",
+      "$XDG_CONFIG_HOME/jj/config.toml",
+      "$XDG_CONFIG_HOME/mise/config.toml",
+      "$XDG_CONFIG_HOME/mise/conf.d/kaizen.toml"
+    ],
+    "allow": [
+      "$XDG_STATE_HOME/billion-context",
+      "$XDG_DATA_HOME/billion-context/sessions",
+      "$XDG_CACHE_HOME/uv",
+      { "path": "$XDG_CACHE_HOME/mise", "when": "linux" },
+      { "path": "$XDG_CACHE_HOME/go-build", "when": "linux" },
+      { "path": "$HOME/Library/Caches/mise", "when": "macos" },
+      { "path": "$HOME/Library/Caches/go-build", "when": "macos" }
+    ],
+    "write_file": [
+      "$HOME/.pi-lens/extension.log",
+      "$HOME/.pi-lens/latency.log",
+      "$HOME/.pi-lens/sessionstart.log"
+    ]
+  }
+}

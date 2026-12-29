@@ -1,4 +1,5 @@
 [sandboxing]
+dotfiles = ["dotfiles/dot_config/nono/profiles", "dotfiles/dot_config/nushell/aliases.nu"]
 taps = ["docker/tap"]
 tags = ["ai", "docker"]
 brew = ["docker/tap/sbx", "nono"]

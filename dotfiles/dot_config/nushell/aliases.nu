@@ -26,15 +26,9 @@ def tree [...args] { eza ...$args --tree }
 
 # Ai
 alias ai = pi-bolt
-export def ais [] {
-  (nono run
-  --profile pi-bolt
-  --allow .
-  --allow ~/.pi-bolt
-  --read (which pi-bolt | get 0.path | path dirname | path dirname)
-  --allow ~/.local/run/tuios
-  -- pi-bolt)
-}
+export alias ais = ^nono run --profile ais --allow-cwd -- pi-bolt
+export alias ais-audit = ^nono run --profile ais-audit --allow-cwd -- pi-bolt
+export alias ais-dotfiles = ^nono run --profile ais-dotfiles --allow-cwd -- pi-bolt
 
 # Bun
 alias br = bun run

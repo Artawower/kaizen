@@ -162,6 +162,24 @@ are printed, not run; task-managed resources do not receive a detailed state dif
 Native mise file templates can execute commands during preview, so review any
 =exec()= expressions in feature bootstrap declarations.
 
+** Sandboxed Pi-Bolt
+
+The =sandboxing= feature manages three nono profiles and their Nushell aliases.
+With nono and Pi-Bolt installed, run ~nono pull nolabs-ai/pi~ once if the Pi
+pack is missing. Start in the project directory: each alias grants read/write
+access to the current directory and its contents.
+
+- ~ais~ runs Pi-Bolt with development tools and dedicated caches.
+- ~ais-audit~ adds read-only access to Claude Code projects, Codex sessions
+  and the OpenCode database. These stores can include more than messages.
+- ~ais-dotfiles~ adds read-only access to chezmoi configuration and sources,
+  Helix, Neovim and selected Nushell files. Run from the Kaizen checkout to edit it.
+
+The aliases select native profiles: ~ais~ is equivalent to
+~nono run --profile ais --allow-cwd -- pi-bolt~. All three inherit read/write
+access to =~/.pi/=, including Pi sessions and authentication, from =nolabs-ai/pi=.
+The plain ~ai~ alias runs without nono.
+
 * Configuration
 
 Committed defaults live in =dotfiles/.chezmoidata.toml=. Machine-local

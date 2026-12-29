@@ -1,0 +1,19 @@
+{
+  "extends": "ais",
+  "meta": {
+    "name": "ais-audit",
+    "description": "Development plus read-only Claude Code, Codex and OpenCode history"
+  },
+  "filesystem": {
+    "read": [
+      "$HOME/.claude/projects",
+      "$HOME/.codex/sessions",
+      "$HOME/.codex/archived_sessions"
+    ],
+    "read_file": [
+      "$XDG_DATA_HOME/opencode/opencode.db",
+      "$XDG_DATA_HOME/opencode/opencode.db-wal",
+      "$XDG_DATA_HOME/opencode/opencode.db-shm"
+    ]
+  }
+}
