@@ -2,9 +2,34 @@ local pack = require("kaizen.pack")
 local bind = require("kaizen.keymap")
 local Snacks = require("snacks")
 
+local opened = {}
+vim.api.nvim_create_autocmd({ "BufEnter", "BufDelete" }, {
+  group = vim.api.nvim_create_augroup("KaizenBufferOrder", { clear = true }),
+  callback = function(event)
+    local buf = event.buf
+    local index = vim.fn.index(opened, buf)
+    if event.event == "BufDelete" then
+      if index >= 0 then table.remove(opened, index + 1) end
+    elseif index == -1 and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
+      opened[#opened + 1] = buf
+    end
+  end,
+})
+
+local function cycle(step)
+  return function()
+    if #opened == 0 then return end
+    local index = vim.fn.index(opened, vim.api.nvim_get_current_buf())
+    if index == -1 and step < 0 then index = 0 end
+    vim.api.nvim_set_current_buf(opened[(index + step) % #opened + 1])
+  end
+end
+
 bind.n({
-  { { "<M-[>", "<leader>[" }, "<cmd>bprevious<CR>", "Previous buffer" },
-  { { "<M-]>", "<leader>]" }, "<cmd>bnext<CR>", "Next buffer" },
+  { "<M-[>", "<cmd>bprevious<CR>", "Previous buffer" },
+  { "<M-]>", "<cmd>bnext<CR>", "Next buffer" },
+  { "<leader>[", cycle(-1), "Previous buffer in opening order" },
+  { "<leader>]", cycle(1), "Next buffer in opening order" },
   { { "<leader>q", "<leader>x" }, "<cmd>bdelete<CR>", "Close buffer" },
   { "<leader>Q", "<cmd>qa<CR>", "Quit all" },
 })

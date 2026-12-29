@@ -44,6 +44,23 @@ end
 local function feed(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "xt", false)
 end
+
+local first = vim.api.nvim_create_buf(true, false)
+vim.api.nvim_set_current_buf(first)
+local third = vim.api.nvim_create_buf(true, false)
+local second = vim.api.nvim_create_buf(true, false)
+vim.api.nvim_set_current_buf(second)
+vim.api.nvim_set_current_buf(third)
+vim.api.nvim_set_current_buf(first)
+for _, case in ipairs({ { " ]", second }, { " ъ", third }, { " ]", first }, { " [", third }, { " х", second } }) do
+  feed(case[1])
+  assert(vim.api.nvim_get_current_buf() == case[2], "Wrong buffer in opening order: " .. case[1])
+end
+vim.api.nvim_buf_delete(third, {})
+feed(" ]")
+assert(vim.api.nvim_get_current_buf() == first, "Closed buffer remained in opening order")
+vim.api.nvim_buf_delete(second, {})
+
 local inventory = {}
 for _, mode in ipairs({ "n", "x" }) do
   for _, mapping in ipairs(vim.api.nvim_get_keymap(mode)) do
