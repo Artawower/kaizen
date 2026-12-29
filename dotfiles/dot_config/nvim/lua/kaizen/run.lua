@@ -65,12 +65,28 @@ function M.shell(command_line)
   )
 end
 
+local function task_items(stdout)
+  local ok, data = pcall(vim.json.decode, stdout)
+  if not ok or type(data) ~= "table" or not vim.islist(data.tasks) then
+    return nil
+  end
+
+  local items = {}
+  for i, task in ipairs(data.tasks) do
+    if type(task) ~= "table" or type(task.source) ~= "string" or type(task.name) ~= "string" then
+      return nil
+    end
+    items[i] = { text = task.source .. ":" .. task.name }
+  end
+  return items
+end
+
 --- :Tasks - pick one of the project's `runner` tasks and run it.
 function M.tasks()
   local cwd = vim.fn.getcwd()
   local efm = errorformat()
 
-  vim.system({ "runner", "list", "--raw" }, {
+  vim.system({ "runner", "list", "--json", "--schema-version", "1" }, {
     cwd = cwd,
     text = true,
   }, vim.schedule_wrap(function(result)
@@ -79,11 +95,13 @@ function M.tasks()
       return
     end
 
-    local tasks = vim.split(vim.trim(result.stdout or ""), "\n", {
-      trimempty = true,
-    })
+    local items = task_items(result.stdout)
+    if not items then
+      vim.notify("Invalid task list", vim.log.levels.ERROR)
+      return
+    end
 
-    if #tasks == 0 then
+    if #items == 0 then
       vim.notify("No project tasks found")
       return
     end
@@ -91,9 +109,7 @@ function M.tasks()
     require("snacks").picker.pick({
       title = "Project tasks",
       format = "text",
-      items = vim.tbl_map(function(task)
-        return { text = task }
-      end, tasks),
+      items = items,
       confirm = function(picker, item)
         picker:close()
 

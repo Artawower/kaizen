@@ -33,17 +33,39 @@ end
 assert(list.items[3].type == "W" and vim.api.nvim_buf_get_name(list.items[3].bufnr):match("template.html$"))
 
 vim.cmd.Tasks()
-assert(vim.deep_equal(command, { "runner", "list", "--raw" }))
-complete({ code = 0, stdout = "build\ncheck types\n" })
+assert(vim.deep_equal(command, { "runner", "list", "--json", "--schema-version", "1" }))
+complete({ code = 0, stdout = vim.json.encode({
+  schema_version = 1,
+  tasks = {
+    { source = "package.json", name = "build" },
+    { source = "make", name = "build" },
+    { source = "package.json", name = "check types" },
+  },
+}) })
 assert(vim.wait(1000, function() return picker end))
 local window = { close = function() end }
 picker.confirm(window, nil)
 assert(command[1] == "runner")
-picker.confirm(window, picker.items[2])
-assert(vim.deep_equal(command, { "run", "-q", "check types" }))
-complete({ code = 0 })
+for i, target in ipairs({ "package.json:build", "make:build", "package.json:check types" }) do
+  assert(picker.items[i].text == target)
+  picker.confirm(window, picker.items[i])
+  assert(vim.deep_equal(command, { "run", "-q", target }))
+  complete({ code = 0 })
+  assert(vim.wait(1000, function() return vim.fn.getqflist({ title = 1 }).title == "run " .. target end))
+end
 assert(vim.wait(1000, function() return trouble == "qflist close" end))
 assert(#vim.fn.getqflist() == 0 and message:find("without errors"))
+picker = nil
+for stdout, expected in pairs({
+  ['{"tasks":[]}'] = "No project tasks found",
+  ["not JSON"] = "Invalid task list",
+  ['{"tasks":[{"name":"build"}]}'] = "Invalid task list",
+}) do
+  message = nil
+  vim.cmd.Tasks()
+  complete({ code = 0, stdout = stdout })
+  assert(vim.wait(1000, function() return message == expected end) and not picker)
+end
 vim.cmd("Run fail")
 complete({ code = 42, stderr = "unknown error" })
 assert(vim.wait(1000, function() return message:find("exit 42") end))
