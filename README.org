@@ -178,6 +178,9 @@ access to the current directory and its contents.
 The aliases select native profiles: ~ais~ is equivalent to
 ~nono run --profile ais --allow-cwd -- pi-bolt~. All three inherit read/write
 access to =~/.pi/=, including Pi sessions and authentication, from =nolabs-ai/pi=.
+All three profiles can read Jujutsu's =config.toml= and =repos/= metadata.
+If a local nono =pi-bolt= profile exists, sync adds the same two read grants
+without replacing its other settings. Restart the sandbox to use them.
 The plain ~ai~ alias runs without nono.
 
 * Configuration

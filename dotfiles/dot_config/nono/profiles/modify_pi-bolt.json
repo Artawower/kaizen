@@ -1,0 +1,11 @@
+chezmoi:modify-template
+{{- if .chezmoi.stdin -}}
+{{- $profile := fromJson .chezmoi.stdin -}}
+{{- range $key, $path := dict "read" "$XDG_CONFIG_HOME/jj/repos" "read_file" "$XDG_CONFIG_HOME/jj/config.toml" -}}
+{{-   $paths := dig "filesystem" $key (list) $profile -}}
+{{-   if not (has $path $paths) -}}
+{{-     $profile = setValueAtPath (print "filesystem." $key) (append $paths $path) $profile -}}
+{{-   end -}}
+{{- end -}}
+{{ $profile | toPrettyJson }}
+{{ end -}}
