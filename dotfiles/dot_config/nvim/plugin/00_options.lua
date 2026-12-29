@@ -6,6 +6,9 @@ vim.opt.shell = command_shell
 
 vim.opt.clipboard = "unnamedplus"
 
+vim.opt.ignorecase = true
+vim.opt.smartcase = false
+
 vim.opt.virtualedit = "onemore"
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2

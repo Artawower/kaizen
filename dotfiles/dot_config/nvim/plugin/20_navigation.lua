@@ -9,6 +9,7 @@ bind.nx({
 pack.add("folke/flash.nvim")
 local flash = require("flash")
 flash.setup({
+  label = { uppercase = false },
   modes = {
     char = { enabled = false },
     treesitter = {
