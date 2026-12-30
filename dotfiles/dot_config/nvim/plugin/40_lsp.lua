@@ -94,18 +94,18 @@ local function without_selection(fn)
 end
 
 bind.nx({
-  { "gd", without_selection(vim.lsp.buf.definition), "Go to definition" },
+  { "gd",         without_selection(vim.lsp.buf.definition),  "Go to definition" },
   { "<leader>la", without_selection(vim.lsp.buf.code_action), "Code action" },
-  { "<leader>lr", without_selection(vim.lsp.buf.rename), "Rename symbol" },
-  { "<leader>lh", without_selection(vim.lsp.buf.hover), "Hover" },
+  { "<leader>lr", without_selection(vim.lsp.buf.rename),      "Rename symbol" },
+  { "<leader>lh", without_selection(vim.lsp.buf.hover),       "Hover" },
 })
 bind.n({
-  { "K", vim.lsp.buf.hover, "Hover" },
-  { "gr", function() Snacks.picker.lsp_references() end, "Go to references" },
-  { "gi", function() Snacks.picker.lsp_implementations() end, "Go to implementation" },
-  { "gt", function() Snacks.picker.lsp_type_definitions() end, "Go to type definition" },
-  { "gD", require("kaizen.definition").open_right, "Go to definition in right split" },
-  { "<leader>ls", function() Snacks.picker.lsp_symbols() end, "Document symbols" },
+  { "K",          vim.lsp.buf.hover,                                    "Hover" },
+  { "gr",         function() Snacks.picker.lsp_references() end,        "Go to references" },
+  { "gi",         function() Snacks.picker.lsp_implementations() end,   "Go to implementation" },
+  { "gt",         function() Snacks.picker.lsp_type_definitions() end,  "Go to type definition" },
+  { "gD",         require("kaizen.definition").open_right,              "Go to definition in right split" },
+  { "<leader>ls", function() Snacks.picker.lsp_symbols() end,           "Document symbols" },
   { "<leader>lS", function() Snacks.picker.lsp_workspace_symbols() end, "Workspace symbols" },
 })
 
@@ -149,16 +149,28 @@ vim.api.nvim_create_autocmd("FileType", {
     local lsp = require("vimoi.lsp")
     local opts = { buffer = ev.buf }
     bind.n({
-      { "<leader>lh", lsp.hover, "Hover" },
-      { "gd", lsp.definition, "Go to definition" },
-      { "gD", lsp.declaration, "Go to declaration" },
-      { "gt", lsp.type_definition, "Go to type definition" },
-      { "gi", lsp.implementation, "Go to implementation" },
-      { "gr", lsp.references, "Go to references" },
-      { "<leader>lr", lsp.rename, "Rename symbol" },
-      { "gO", lsp.document_symbol, "Document symbols" },
+      { "<leader>lh", lsp.hover,           "Hover" },
+      { "gd",         lsp.definition,      "Go to definition" },
+      { "gD",         lsp.declaration,     "Go to declaration" },
+      { "gt",         lsp.type_definition, "Go to type definition" },
+      { "gi",         lsp.implementation,  "Go to implementation" },
+      { "gr",         lsp.references,      "Go to references" },
+      { "<leader>lr", lsp.rename,          "Rename symbol" },
+      { "gO",         lsp.document_symbol, "Document symbols" },
     }, opts)
     bind.nx({ { "<leader>la", lsp.code_action, "Code action" } }, opts)
     bind.i({ { "<C-s>", lsp.signature_help, "Signature help" } }, opts)
   end,
+})
+
+-- Lsp preview
+pack.add("DNLHC/glance.nvim", {
+  event = { "Glance definitions", "Glance references", "Glance type_definitions", "Glance implementations" }
+})
+
+bind.nx({
+  { '<leader>sD', '<CMD>Glance definitions<CR>',      "Glance implementations" },
+  { '<leader>sR', '<CMD>Glance references<CR>',       "Glance references" },
+  { '<leader>sY', '<CMD>Glance type_definitions<CR>', "Glance type_def" },
+  { '<leader>sM', '<CMD>Glance implementations<CR>',  "Glance implementations" },
 })

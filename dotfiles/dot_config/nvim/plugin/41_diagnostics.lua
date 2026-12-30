@@ -61,7 +61,21 @@ end
 bind.n({ { "<leader>el", toggle_quickfix, "Quickfix" } })
 
 -- Better typescript errors
-vim.pack.add({
-  "https://github.com/jacksonmelcher/pretty-ts-errors.nvim"
+pack.add({
+  "dmmulroy/ts-error-translator.nvim"
 })
-require("pretty-ts-errors").setup({})
+require("ts-error-translator").setup({
+  -- Auto-attach to LSP servers for TypeScript diagnostics (default: true)
+  auto_attach = true,
+
+  -- LSP server names to translate diagnostics for (default shown below)
+  servers = {
+    "astro",
+    "svelte",
+    "ts_ls",
+    "tsserver", -- deprecated, use ts_ls
+    "typescript-tools",
+    "volar",
+    "vtsls",
+  },
+})
