@@ -12,8 +12,11 @@ $env.config = ($env.config | merge {
     render_right_prompt_on_last_line: true
 })
 
-$env.config.keybindings ++= (["char_;" "char_ж"] | each {|keycode|
-    {name: $"open_editor_($keycode)", modifier: control, keycode: $keycode, mode: [emacs vi_normal vi_insert], event: {send: openeditor}}
+$env.config.keybindings ++= (["char_/" "char_."] | each {|keycode|
+    {name: $"history_hint_complete_($keycode)", modifier: control, keycode: $keycode, mode: [emacs vi_normal vi_insert], event: {send: historyhintcomplete}}
+})
+$env.config.keybindings ++= (["char_;" "char_з"] | each {|keycode|
+    {name: $"history_hint_word_complete_($keycode)", modifier: control, keycode: $keycode, mode: [emacs vi_normal vi_insert], event: {send: historyhintwordcomplete}}
 })
 
 source $"($nu.cache-dir)/carapace.nu"
