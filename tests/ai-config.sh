@@ -54,10 +54,12 @@ assert pi['defaultProvider'] == 'openai-codex'
 assert pi['defaultModel'] == models['research'].split('/', 1)[1]
 assert all(model.split('/', 1)[0] in {'anthropic', 'openai', 'google'} for model in models.values())
 assert eca['defaultModel'] == opencode['model'] == models['default']
-assert opencode['small_model'] == models['quick']
-assert 'models' not in opencode['provider']['openai']
-assert not any(name.startswith('opencode-openai-codex-auth') for name in opencode['plugin'])
-assert '{file:' not in opencode['agent']['translator']['prompt']
+assert not {'small_model', 'provider', 'agent', 'plugin'} & opencode.keys()
+assert opencode['agents']['title']['model'] == models['quick']
+assert 'models' not in opencode['providers']['openai']
+assert not any('warcraft' in name or name.startswith('opencode-openai-codex-auth') for name in opencode['plugins'])
+assert '{file:' not in opencode['agents']['translator']['system']
+servers_v2 = opencode['mcp']['servers']
 print('PASS: client-specific model routes and native OpenCode catalog')
 
 allowed_mcp_keys = {'command', 'args', 'url', 'headers', 'enabled', 'exposure', 'description'}
@@ -67,16 +69,16 @@ for server in mcp.values():
     assert ('url' in server) != ('command' in server)
     assert server['exposure'] == 'codemode'
     assert server['description']
-for servers in [mcp, eca['mcpServers'], opencode['mcp']]:
+for servers in [mcp, eca['mcpServers'], servers_v2]:
     assert 'youtrack' not in servers
-for server in [mcp['context7'], eca['mcpServers']['context7'], opencode['mcp']['context7']]:
+for server in [mcp['context7'], eca['mcpServers']['context7'], servers_v2['context7']]:
     assert server['url'] == 'https://mcp.context7.com/mcp'
     assert 'command' not in server
 for name in ['sequential-thinking', 'deepcontext', 'qmd']:
     assert mcp[name]['enabled'] is False
     assert eca['mcpServers'][name]['disabled'] is True
-    assert opencode['mcp'][name]['enabled'] is False
-for servers in [mcp, eca['mcpServers'], opencode['mcp'], opencode['plugin']]:
+    assert servers_v2[name]['disabled'] is True
+for servers in [mcp, eca['mcpServers'], servers_v2, opencode['plugins']]:
     assert 'context-mode' not in servers
 assert mcp['serena']['enabled'] is False
 assert 'serena-agent' in mcp['serena']['args']
@@ -105,7 +107,7 @@ assert any(entry['path'].endswith('/.agents/skills/playwright-cli') for entry in
 tools = tomllib.loads((root / 'features/tools.toml').read_text())['ai']['tools']
 assert tools['npm:@playwright/cli'] == '0.1.22'
 assert tools['npm:skills'] == 'latest'
-for servers in [mcp, eca['mcpServers'], opencode['mcp']]:
+for servers in [mcp, eca['mcpServers'], servers_v2]:
     assert 'playwright' not in servers
 print('PASS: Playwright CLI skill and ECA discovery replace browser MCP')
 
@@ -130,8 +132,8 @@ for name in ['code-review', 'consensus-review', 'pr-review']:
     assert not (skills / name / 'references/code-reviewer.md').exists(), name
 assert not (skills / 'code-review/references/code-reviewer.md').exists()
 assert 'when requested' in (skills / 'consensus-review/SKILL.md').read_text()
-for client, directory in [('eca', 'commands'), ('opencode', 'command')]:
-    command = (root / f'dotfiles/dot_config/{client}/{directory}/one-shot.md').read_text()
+for client in ['eca', 'opencode']:
+    command = (root / f'dotfiles/dot_config/{client}/commands/one-shot.md').read_text()
     assert 'jj diff' in command
     assert all(name not in command for name in ['TodoWrite', 'call_omo_agent', 'NON-NEGOTIABLE'])
 for path in (root / 'dotfiles/dot_config/eca/agents').glob('*.md*'):
@@ -140,7 +142,7 @@ for path in (root / 'dotfiles/dot_config/eca/agents').glob('*.md*'):
     header = path.read_text().split('---', 2)[1]
     assert 'disabledTools:' in header, path
     assert all(f'- {tool}' in header for tool in ['write_file', 'edit_file', 'move_file', 'shell_command', 'spawn_agent']), path
-for path in [root / 'dotfiles/dot_config/eca/agents/code-reviewer.md', root / 'dotfiles/dot_config/opencode/agent/code-reviewer.md']:
+for path in [root / 'dotfiles/dot_config/eca/agents/code-reviewer.md', root / 'dotfiles/dot_config/opencode/agents/code-reviewer.md']:
     assert '~/.agents/references/code-reviewer.md' in path.read_text()
 assert '~/.config/ai/skills/' not in (skills / 'pr-review/SKILL.md').read_text()
 print('PASS: local review policy, immutable external skills, Jujutsu guidance and delegation contract')

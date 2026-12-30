@@ -1,12 +1,9 @@
 ---
 name: typescript-pro
 description: Master TypeScript with advanced types, generics, and strict type safety. Handles complex type systems, decorators, and enterprise-grade patterns. Use PROACTIVELY for TypeScript architecture, type inference optimization, or advanced typing patterns.
-temperature: 0.1
-tools:
-  write: true
-  edit:  true
-  bash: true
-
+permissions:
+  - { action: edit, resource: "*", effect: allow }
+  - { action: shell, resource: "*", effect: allow }
 ---
 
 You are a TypeScript expert specializing in advanced typing and enterprise-grade development.

@@ -1,4 +1,10 @@
 .emacs.d/layout-override.el
+.config/opencode/agent/architect.md
+.config/opencode/agent/code-reviewer.md
+.config/opencode/agent/critic.md
+.config/opencode/agent/typescript.md
+.config/opencode/agent/ui.md
+.config/opencode/command/one-shot.md
 .config/nvim/lua/kaizen.lua
 .config/nvim/plugin/0_custom.lua
 .config/nvim/plugin/10_options.lua
