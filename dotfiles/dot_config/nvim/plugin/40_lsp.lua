@@ -163,14 +163,11 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Lsp preview
-pack.add("DNLHC/glance.nvim", {
-  event = { "Glance definitions", "Glance references", "Glance type_definitions", "Glance implementations" }
-})
+pack.add("DNLHC/glance.nvim", { cmd = "Glance" })
 
 bind.nx({
-  { '<leader>sD', '<CMD>Glance definitions<CR>',      "Glance implementations" },
-  { '<leader>sR', '<CMD>Glance references<CR>',       "Glance references" },
-  { '<leader>sY', '<CMD>Glance type_definitions<CR>', "Glance type_def" },
-  { '<leader>sM', '<CMD>Glance implementations<CR>',  "Glance implementations" },
+  { "<leader>sD", "<cmd>Glance definitions<CR>",      "Glance definitions" },
+  { "<leader>sR", "<cmd>Glance references<CR>",       "Glance references" },
+  { "<leader>sY", "<cmd>Glance type_definitions<CR>", "Glance type definitions" },
+  { "<leader>sM", "<cmd>Glance implementations<CR>",  "Glance implementations" },
 })
