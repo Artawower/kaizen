@@ -21,20 +21,6 @@ function M.right_split()
   return right
 end
 
---- Maximize the current window, or restore the previous layout when already maximized.
-function M.toggle_maximize()
-  if vim.t.maximize_restore then
-    vim.cmd(vim.t.maximize_restore)
-    vim.t.maximize_restore = nil
-    return
-  end
-
-  vim.t.maximize_restore = vim.fn.winrestcmd()
-
-  vim.cmd("wincmd _")
-  vim.cmd("wincmd |")
-end
-
 --- Pick a window with labels (nvim-window-picker) and focus it.
 function M.pick()
   local win = require("window-picker").pick_window()

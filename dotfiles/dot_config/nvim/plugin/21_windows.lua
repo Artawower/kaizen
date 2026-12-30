@@ -13,7 +13,7 @@ bind.n({
   { "<C-w>k", "<C-w>k", "Window up" },
   { "<C-w>l", "<C-w>l", "Window right" },
   { "<leader>wr", "<C-w>r", "Rotate windows" },
-  { "<leader>wf", window.toggle_maximize, "Toggle window maximize" },
+  { "<leader>wf", function() require("snacks").zen.zoom() end, "Toggle window zoom" },
 })
 
 local function filter_windows(windows, rules)

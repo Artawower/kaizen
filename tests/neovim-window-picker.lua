@@ -86,6 +86,16 @@ print("PASS: real picker excludes floating, terminal, help, quickfix, prompt, sc
 vim.opt.runtimepath:append(vim.fn.stdpath("data") .. "/site/pack/core/opt/snacks.nvim")
 local snacks = require("snacks")
 snacks.setup({ picker = { enabled = true } })
+vim.o.laststatus = 3
+local layout = vim.fn.winrestcmd()
+local buf = vim.api.nvim_get_current_buf()
+vim.api.nvim_feedkeys(" wf", "xt", false)
+assert(vim.api.nvim_get_current_buf() == buf and vim.fn.winwidth(0) == vim.o.columns)
+assert(vim.fn.winheight(0) == vim.o.lines - vim.o.cmdheight - 1, "Zoom left part of another split visible")
+vim.api.nvim_feedkeys(" цу", "xt", false)
+assert(vim.api.nvim_get_current_win() == current and vim.fn.winrestcmd() == layout, "Zoom changed the split layout")
+print("PASS: full-screen zoom and Russian restore preserve the active pane and layout")
+
 local sidebar = snacks.picker.pick({
   title = "JJ Status",
   items = { { text = "modified.ts" }, { text = "added.ts" } },
