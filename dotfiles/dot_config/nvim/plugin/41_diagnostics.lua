@@ -61,9 +61,7 @@ end
 bind.n({ { "<leader>el", toggle_quickfix, "Quickfix" } })
 
 -- Better typescript errors
-pack.add({
-  "dmmulroy/ts-error-translator.nvim"
-})
+pack.add("dmmulroy/ts-error-translator.nvim")
 require("ts-error-translator").setup({
   -- Auto-attach to LSP servers for TypeScript diagnostics (default: true)
   auto_attach = true,

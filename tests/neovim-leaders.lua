@@ -14,7 +14,7 @@ package.loaded["lz.n"] = { load = function() end, trigger_load = function() end 
 for _, name in ipairs({
   "flash", "sniprun", "tiny-inline-diagnostic", "yanky", "origami", "time-machine", "vimoi",
   "snacks", "nvim-ts-autotag", "mini.surround", "bento", "blink.cmp", "auto-session", "project",
-  "octo", "lualine", "noice",
+  "octo", "lualine", "noice", "ts-error-translator",
 }) do
   package.loaded[name] = { setup = function() end, get_lsp_capabilities = function(caps) return caps end }
 end

@@ -5,6 +5,7 @@ vim.pack.add = function() end
 package.loaded["lz.n"] = { load = function() end, trigger_load = function() end }
 local options, copied, hovered
 package.loaded["tiny-inline-diagnostic"] = { setup = function(opts) options = opts end }
+package.loaded["ts-error-translator"] = { setup = function() end }
 package.loaded.snacks = {}
 package.loaded.vimoi = { setup = function() end }
 vim.lsp.buf.hover = function() hovered = vim.fn.mode() end
